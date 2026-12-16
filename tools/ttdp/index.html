@@ -778,7 +778,9 @@
   // Public Supabase configuration (publishable key only — zero private keys, teacher lists, or org headers)
   const SUPABASE_URL = 'https://kmtrswdbyiozfbgxrubb.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GCOPjR4zKqv5OOGbNn_RiQ_Sjom0bZV';
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { storageKey: 'simon-hub-auth-v1', persistSession: true, autoRefreshToken: true }
+  });
 
   // Neutral starter template (in-memory only until user saves their own templates to cloud)
   const BUILTIN_STARTER_TEMPLATE = {

@@ -1,9 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-sh-gate="1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classroom Activity Hub · 课堂随机抽取</title>
+  <style id="sh-gate-cloak">html.sh-auth-pending body > *:not(#sh-auth-gate-overlay){display:none !important;}</style>
+  <script>document.documentElement.classList.add('sh-auth-pending');</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../auth-gate.js"></script>
   <link rel="stylesheet" href="randomizer.css">
   <script src="data/collections.js" defer></script>
   <script src="draw.js" defer></script>

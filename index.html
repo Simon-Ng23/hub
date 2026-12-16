@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Simon's Teaching &amp; Training Hub</title>
+<style id="sh-hub-cloak">
+  html.sh-auth-pending main,
+  html.sh-auth-pending footer,
+  html.sh-auth-locked main,
+  html.sh-auth-locked footer {
+    display: none !important;
+  }
+</style>
+<script>document.documentElement.classList.add('sh-auth-pending');</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./auth-gate.js"></script>
 <style>
   :root {
     --bg: #F7F7F5;
@@ -133,6 +144,106 @@
     border-color: var(--border-hover);
     transform: translateY(-1px);
   }
+
+  .user-pill {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hidden { display: none !important; }
+
+  .auth-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 16px 64px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow-hover);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
+    background: var(--tag-cloud-bg);
+    color: var(--tag-cloud-text);
+  }
+
+  .auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .auth-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 14px;
+  }
+
+  .auth-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .auth-submit {
+    appearance: none;
+    width: 100%;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .auth-submit:hover:not(:disabled) { opacity: 0.92; }
+  .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .auth-err {
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #DC2626;
+  }
+  [data-theme="dark"] .auth-err { color: #F87171; }
 
   main {
     max-width: 1080px;
@@ -315,13 +426,35 @@
       <div class="brand-sub">课堂互动 · 听说与语料 · 教研与师训</div>
     </div>
     <div class="header-actions">
+      <span class="user-pill hidden" id="hubUserPill"></span>
       <button class="theme-btn" id="themeToggle" type="button" aria-label="切换浅色或深色主题">
         <span id="themeIcon">🌙</span>
         <span id="themeLabel">深色</span>
       </button>
+      <button class="theme-btn hidden" id="hubSignOut" type="button">退出登录</button>
     </div>
   </div>
 </header>
+
+<section id="hubAuthView" class="auth-wrap hidden">
+  <form class="auth-card" id="hubLoginForm">
+    <div class="auth-badge">🔒 全站统一教师登录门禁</div>
+    <div>
+      <h1 style="font-size:20px;font-weight:700;">登录 Simon's Teaching Hub</h1>
+      <p style="font-size:13.5px;color:var(--text-sub);margin-top:6px;">登录一次后，站内所有课堂工具、口语题库、听力工作台与 TTDP 将自动放行，无需重复登录。</p>
+    </div>
+    <div id="hubAuthErr" class="auth-err hidden"></div>
+    <label class="auth-field">
+      教师邮箱
+      <input class="auth-input" id="hubEmail" type="email" autocomplete="email" required placeholder="teacher@example.com">
+    </label>
+    <label class="auth-field">
+      密码
+      <input class="auth-input" id="hubPassword" type="password" autocomplete="current-password" required placeholder="输入 Supabase 教师密码">
+    </label>
+    <button class="auth-submit" id="hubLoginBtn" type="submit">登录进入总导航</button>
+  </form>
+</section>
 
 <main>
   <!-- 板块一：课堂现场 -->
@@ -556,6 +689,79 @@
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       localStorage.setItem(KEY, next);
       applyTheme(next);
+    });
+
+    // Unified Supabase Auth gate for Hub homepage
+    const authView = document.getElementById('hubAuthView');
+    const userPill = document.getElementById('hubUserPill');
+    const signOutBtn = document.getElementById('hubSignOut');
+    const loginForm = document.getElementById('hubLoginForm');
+    const errBox = document.getElementById('hubAuthErr');
+    const loginBtn = document.getElementById('hubLoginBtn');
+    const emailInput = document.getElementById('hubEmail');
+    const passInput = document.getElementById('hubPassword');
+
+    function setHubAuth(user) {
+      root.classList.remove('sh-auth-pending');
+      if (user) {
+        root.classList.remove('sh-auth-locked');
+        authView.classList.add('hidden');
+        userPill.textContent = '👤 ' + (user.email || '教师账号');
+        userPill.classList.remove('hidden');
+        signOutBtn.classList.remove('hidden');
+      } else {
+        root.classList.add('sh-auth-locked');
+        authView.classList.remove('hidden');
+        userPill.classList.add('hidden');
+        signOutBtn.classList.add('hidden');
+      }
+    }
+
+    const sb = window.SimonHubAuth && window.SimonHubAuth.createClient();
+    if (!sb) {
+      setHubAuth(null);
+      errBox.textContent = 'Supabase 登录组件加载失败，请检查网络后刷新页面。';
+      errBox.classList.remove('hidden');
+      loginBtn.disabled = true;
+      return;
+    }
+
+    sb.auth.getSession().then(function (res) {
+      const user = res && res.data && res.data.session && res.data.session.user;
+      setHubAuth(user || null);
+    }).catch(function () {
+      setHubAuth(null);
+    });
+
+    sb.auth.onAuthStateChange(function (event, session) {
+      setHubAuth(session && session.user ? session.user : null);
+    });
+
+    loginForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      loginBtn.disabled = true;
+      loginBtn.textContent = '正在验证登录…';
+      try {
+        const res = await sb.auth.signInWithPassword({
+          email: emailInput.value.trim(),
+          password: passInput.value
+        });
+        if (res.error) throw res.error;
+        passInput.value = '';
+        setHubAuth(res.data.user);
+      } catch (err) {
+        errBox.textContent = '登录失败：' + (err.message || err);
+        errBox.classList.remove('hidden');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = '登录进入总导航';
+      }
+    });
+
+    signOutBtn.addEventListener('click', async function () {
+      await sb.auth.signOut();
+      setHubAuth(null);
     });
   })();
 </script>
