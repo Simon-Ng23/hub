@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云端课堂观察记录器 · TTDP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-hover: #FCFDFD;
+    --surface-muted: #F3F4F6;
+    --border: #E5E7EB;
+    --border-hover: #BFDBFE;
+    --text-main: #111827;
+    --text-sub: #4B5563;
+    --text-muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --ok-bg: #ECFDF5;
+    --ok-text: #047857;
+    --ok-border: #A7F3D0;
+    --warn-bg: #FEF3C7;
+    --warn-text: #92400E;
+    --warn-border: #FDE68A;
+    --danger: #DC2626;
+    --danger-hover: #B91C1C;
+    --danger-soft: #FEF2F2;
+    --danger-border: #FECACA;
+    --indigo-bg: #EEF2FF;
+    --indigo-text: #4338CA;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+    --radius: 14px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface-hover: #243247;
+    --surface-muted: #162032;
+    --border: #334155;
+    --border-hover: #60A5FA;
+    --text-main: #F8FAFC;
+    --text-sub: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #60A5FA;
+    --accent-hover: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --ok-bg: rgba(16, 185, 129, 0.16);
+    --ok-text: #6EE7B7;
+    --ok-border: rgba(16, 185, 129, 0.35);
+    --warn-bg: rgba(245, 158, 11, 0.18);
+    --warn-text: #FCD34D;
+    --warn-border: rgba(245, 158, 11, 0.35);
+    --danger: #F87171;
+    --danger-hover: #EF4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --danger-border: rgba(239, 68, 68, 0.35);
+    --indigo-bg: rgba(99, 102, 241, 0.2);
+    --indigo-text: #A5B4FC;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-link {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sub);
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .back-link:hover { border-color: var(--border-hover); color: var(--accent); }
+  .brand-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-hover); background: var(--surface-hover); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #FFFFFF; border-color: transparent; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-danger { background: var(--danger); color: #FFFFFF; border-color: transparent; }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+  .btn-sm { font-size: 12px; padding: 5px 10px; border-radius: 7px; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-sub); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-muted); color: var(--text-main); }
+
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
+  .input, select, textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text-main);
+    font-size: 13.5px;
+  }
+  .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  .pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+  }
+  .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .pill-danger { background: var(--danger-soft); color: var(--danger); }
+  .pill-muted { background: var(--surface-muted); color: var(--text-sub); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); }
+  .pill-indigo { background: var(--indigo-bg); color: var(--indigo-text); }
+
+  .alert { padding: 10px 13px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+  .alert-danger { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger); }
+  .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+
+  /* Auth */
+  .auth-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Main */
+  main {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 20px 20px 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    box-shadow: var(--shadow);
+  }
+  .nav-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { background: var(--surface-muted); color: var(--text-main); }
+  .nav-tab.active { background: var(--accent); color: #FFFFFF; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 16px; font-weight: 700; }
+  .card-sub { font-size: 13px; color: var(--text-sub); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+
+  /* Observation list cards */
+  .obs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .obs-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .obs-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+  /* Live capture bar */
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border-hover);
+    margin-bottom: 14px;
+  }
+  .timer-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .capture-composer {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chip-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #FFFFFF; border-color: transparent; font-weight: 600; }
+  .chip.active-ok { background: var(--ok-text); color: #FFFFFF; border-color: transparent; }
+  .chip.active-warn { background: #D97706; color: #FFFFFF; border-color: transparent; }
+
+  .timeline-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .note-row {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .note-row.strength { border-left: 4px solid #10B981; }
+  .note-row.improvement { border-left: 4px solid #F59E0B; }
+  .note-row.neutral { border-left: 4px solid #94A3B8; }
+  .note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .ts-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .note-fact { font-size: 14px; color: var(--text-main); white-space: pre-wrap; }
+  .note-comment {
+    font-size: 13px;
+    color: var(--text-sub);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    white-space: pre-wrap;
+  }
+
+  /* Feedback Dual Mode */
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .mode-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--surface); color: var(--text-main); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  .formal-col-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tpl-col-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 1.2fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+  }
+
+  .overwrite-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .overwrite-box.armed { border-color: var(--danger-border); background: var(--danger-soft); }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    background: var(--text-main);
+    color: var(--surface);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (max-width: 760px) {
+    .tpl-col-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-row">
+      <a class="back-link" href="../../index.html">← 返回总导航</a>
+      <div class="brand-title"><span>📝</span> 云端课堂观察记录器 · TTDP</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary hidden" id="btnNewObsTop" type="button">+ 新建听课记录</button>
+      <button class="btn" id="themeToggle" type="button" aria-label="切换主题">
+        <span id="themeIcon">🌙</span><span id="themeLabel">深色</span>
+      </button>
+      <button class="btn btn-ghost hidden" id="btnSignOut" type="button">退出登录</button>
+    </div>
+  </div>
+</header>
+
+<!-- Auth Gate -->
+<section id="authView" class="auth-wrap">
+  <form class="auth-card" id="loginForm">
+    <span class="pill pill-ok">🔒 Supabase Auth + RLS 教师独占</span>
+    <div>
+      <h1 style="font-size:20px;font-weight:700;">登录云端课堂观察工作台</h1>
+      <p style="font-size:13.5px;color:var(--text-sub);margin-top:6px;">公开源码不含任何教师名单或机构考核表头；登录后即可安全存取实名听课记录与自定义正式评估模板。</p>
+    </div>
+    <div id="authError" class="alert alert-danger hidden"></div>
+    <label class="field">
+      教师邮箱
+      <input class="input" id="loginEmail" type="email" autocomplete="email" required placeholder="teacher@example.com">
+    </label>
+    <label class="field">
+      密码
+      <input class="input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="输入 Supabase 教师密码">
+    </label>
+    <button class="btn btn-primary" id="btnLoginSubmit" type="submit">登录进入 TTDP</button>
+  </form>
+</section>
+
+<!-- Main Workspace -->
+<main id="appView" class="hidden">
+  <nav class="nav-tabs" aria-label="工作台模块">
+    <button class="nav-tab active" data-tab="list" type="button">📋 听课记录总览</button>
+    <button class="nav-tab" data-tab="capture" type="button">⏱️ 随堂记录器</button>
+    <button class="nav-tab" data-tab="feedback" type="button">✨ 双模式反馈生成</button>
+    <button class="nav-tab" data-tab="templates" type="button">⚙️ 表头模板与 JSON 备份</button>
+  </nav>
+
+  <!-- Tab 1: Observations Overview -->
+  <section id="tab-list" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>课堂观察记录总览</h2>
+          <p class="card-sub">按被听课教师、日期或课型检索历史听课档案，支持跨设备随时继续随堂记录与出稿。</p>
+        </div>
+        <button class="btn btn-primary" id="btnNewObs" type="button">+ 新建听课记录</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <input class="input" id="listSearch" type="search" style="max-width:320px;" placeholder="搜索教师姓名、课型、课题…">
+        <select id="listStatusFilter" style="width:auto;min-width:150px;">
+          <option value="ALL">全部状态</option>
+          <option value="DRAFT">草稿 (Draft)</option>
+          <option value="PUBLISHED">已定稿 (Published)</option>
+        </select>
+      </div>
+      <div id="obsListContainer"></div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Live Capture & Review -->
+  <section id="tab-capture" class="tab-panel hidden">
+    <div id="captureEmpty" class="card hidden">
+      <p style="color:var(--text-sub);margin-bottom:12px;">请先从「听课记录总览」选择一条记录，或直接新建一场课堂观察。</p>
+      <button class="btn btn-primary" id="btnNewObsFromCapture" type="button">+ 新建听课记录</button>
+    </div>
+
+    <div id="captureWorkspace" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Meta info -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="activeObsTitle">听课基本信息</h2>
+            <p class="card-sub" id="dirtyHint">所有修改点击「保存到云端」同步至 Supabase。</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnSaveObs" type="button">💾 保存到云端</button>
+            <button class="btn" id="btnJumpFeedback" type="button">✨ 前往双模式反馈 →</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <label class="field">被听课教师姓名 *<input class="input" id="obsTeacher" required placeholder="实名或代号"></label>
+          <label class="field">听课人 / 导师<input class="input" id="obsObserver" placeholder="如 Simon"></label>
+          <label class="field">听课日期 *<input class="input" id="obsDate" type="date"></label>
+          <label class="field">状态
+            <select id="obsStatus">
+              <option value="DRAFT">草稿 (DRAFT)</option>
+              <option value="PUBLISHED">已定稿 (PUBLISHED)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-4" style="margin-top:10px;">
+          <label class="field">课型 / 科目<input class="input" id="obsCourse" placeholder="如 IELTS Listening / Speaking"></label>
+          <label class="field">观课场景
+            <select id="obsScene">
+              <option value="常规随堂听课">常规随堂听课</option>
+              <option value="磨课批课">磨课批课</option>
+              <option value="验课评估">验课评估</option>
+              <option value="新师带教">新师带教</option>
+              <option value="专题观课">专题观课</option>
+            </select>
+          </label>
+          <label class="field">开始时间<input class="input" id="obsStart" placeholder="09:00"></label>
+          <label class="field">结束时间<input class="input" id="obsEnd" placeholder="09:45"></label>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <label class="field">本节课题 / 教学内容<input class="input" id="obsTopic" placeholder="例如：Part 2 地图题定位与信号词"></label>
+          <label class="field">本次观课重点<input class="input" id="obsFocus" placeholder="例如：核对 Check/T2 环节与指令清晰度"></label>
+        </div>
+      </div>
+
+      <!-- Live Capture Timer & Timeline -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>⏱️ 随堂时间轴记录（Enter 极速入栏 · Shift+Enter 换行）</h2>
+            <p class="card-sub">先客观记课堂现象，再附教师即时点评；支持打上教学闭环（A1–A2）与通用维度标签。</p>
+          </div>
+          <span class="pill pill-accent" id="noteCountPill">0 条记录</span>
+        </div>
+
+        <div class="timer-bar">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span class="timer-clock" id="timerDisplay">00:00</span>
+            <span style="font-size:12.5px;color:var(--text-sub);" id="timerClockNow">实时时间</span>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnTimerToggle" type="button">▶ 开始计时</button>
+            <button class="btn btn-sm" id="btnTimerReset" type="button">↺ 重置</button>
+          </div>
+        </div>
+
+        <div class="capture-composer">
+          <div class="chip-bar" id="kindChips">
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">类型:</span>
+            <button class="chip active" type="button" data-kind="teacher_behaviour">教师行为</button>
+            <button class="chip" type="button" data-kind="student_response">学生反应</button>
+            <button class="chip" type="button" data-kind="quote">原话摘录</button>
+            <button class="chip" type="button" data-kind="count">量化计数</button>
+            <button class="chip" type="button" data-kind="note">综合观察</button>
+          </div>
+
+          <div class="chip-bar" id="valenceChips">
+            <span style="font-size:12px;color:var(--text-muted);font-weight:600;">极性:</span>
+            <button class="chip" type="button" data-val="strength">🌟 亮点</button>
+            <button class="chip" type="button" data-val="improvement">🔧 待改进</button>
+            <button class="chip active" type="button" data-val="neutral">📝 中性事实</button>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">教学闭环标签（Teaching Loop）
+              <select id="capLoop">
+                <option value="">不指定闭环环节</option>
+                <option value="A1">A1 · 导入/激活</option>
+                <option value="T1">T1 · 前测/诊断</option>
+                <option value="I">I · Input 讲解输入</option>
+                <option value="P">P · Practice 课堂练习</option>
+                <option value="Check/T2">Check/T2 · 核对与检验</option>
+                <option value="T">T · Transfer 迁移产出</option>
+                <option value="A2">A2 · 总结/收尾</option>
+              </select>
+            </label>
+            <label class="field">通用教学质量维度
+              <select id="capDim">
+                <option value="">不指定维度</option>
+                <option value="课堂管理">课堂管理 (Classroom Management)</option>
+                <option value="教师语言">教师语言 (Teacher Language)</option>
+                <option value="互动">互动 (Interaction)</option>
+                <option value="支架">支架 (Scaffolding)</option>
+                <option value="反馈">反馈与纠错 (Feedback)</option>
+                <option value="差异化">差异化 (Differentiation)</option>
+                <option value="参与度">学生参与度 (Engagement)</option>
+                <option value="评价素养">评价素养 (Assessment Literacy)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            课堂现象 / 客观事实 *（按 Enter 立即添加，Shift+Enter 换行）
+            <textarea id="capFact" rows="2" placeholder="例如：提问后停顿约 1 秒即自行公布答案，后排 3 名学生未动笔…"></textarea>
+          </label>
+          <label class="field">
+            教师即时点评（可选）
+            <input class="input" id="capComment" placeholder="例如：建议延长等待时间至 3–5 秒，先抽查思路再给结论">
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="capPinned"> 标星为关键切片（优先进入同伴磨课反馈）
+            </label>
+            <button class="btn btn-primary btn-sm" id="btnAddNote" type="button">+ 添加到时间轴</button>
+          </div>
+        </div>
+
+        <div class="timeline-list" id="timelineList"></div>
+      </div>
+
+      <!-- Goals & Priorities -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>教学目标达成度（0–3 条）</h2><p class="card-sub">客观标注目标达成情况与简短依据。</p></div>
+            <button class="btn btn-sm" id="btnAddGoal" type="button">+ 添加目标</button>
+          </div>
+          <div id="goalsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>优先改进重点与微调建议（1–3 项）</h2><p class="card-sub">聚焦最值得下节课落地微调的 1–3 个动作。</p></div>
+            <button class="btn btn-sm" id="btnAddPrio" type="button">+ 添加重点</button>
+          </div>
+          <div id="prioritiesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 3: Dual-Mode Feedback Generator -->
+  <section id="tab-feedback" class="tab-panel hidden">
+    <div id="feedbackEmpty" class="card hidden">
+      <p style="color:var(--text-sub);">请先在「听课记录总览」选择或新建一场课堂观察，再生成反馈。</p>
+    </div>
+
+    <div id="feedbackWorkspace" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="fbHeaderTitle">双模式一键生成反馈</h2>
+            <p class="card-sub">基于同一份随堂时间轴记录，自由切换「正式归档表」与「同伴磨课沟通版」。</p>
+          </div>
+          <div class="mode-switch" role="tablist">
+            <button class="mode-btn active" id="btnModeFormal" type="button">📊 模式一：正式归档表格式</button>
+            <button class="mode-btn" id="btnModePeer" type="button">💬 模式二：同伴磨课批课沟通版</button>
+          </div>
+        </div>
+
+        <!-- Mode 1: Formal Archive Table -->
+        <div id="formalModePanel">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <label style="font-size:13px;font-weight:600;">归档表头模板：</label>
+              <select id="fbTemplateSelect" style="width:auto;min-width:220px;"></select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btnAutoFillFormal" type="button">⚡ 从随堂记录自动填充</button>
+              <button class="btn btn-sm" id="btnSaveFormal" type="button">💾 保存定稿</button>
+              <button class="btn btn-sm" id="btnCopyFormalMd" type="button">📋 复制整表 Markdown</button>
+              <button class="btn btn-sm" id="btnExportFormalXlsx" type="button">⬇ 导出 Excel (.xlsx)</button>
+            </div>
+          </div>
+          <div id="formalColsContainer"></div>
+        </div>
+
+        <!-- Mode 2: Peer Coaching Communication -->
+        <div id="peerModePanel" class="hidden">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn btn-primary btn-sm" id="btnGenPeer" type="button">⚡ 一键生成同伴复盘沟通版</button>
+            <button class="btn btn-sm" id="btnSavePeer" type="button">💾 保存沟通版定稿</button>
+            <button class="btn btn-sm" id="btnCopyPeer" type="button">📋 一键复制全文</button>
+            <button class="btn btn-sm" id="btnExportPeerMd" type="button">⬇ 导出 .md</button>
+          </div>
+          <textarea id="peerFeedbackText" rows="16" placeholder="点击上方「一键生成同伴复盘沟通版」，系统会自动整理课堂亮点、带时间戳的关键切片与具体微调建议，你可在此继续润色…"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 4: Templates & JSON Backup -->
+  <section id="tab-templates" class="tab-panel hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>自定义正式归档表头模板（云端私有）</h2>
+            <p class="card-sub">在此维护你自己的正式评估表栏目名称与自动归纳规则，仅你本人登录后可见。</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnNewTpl" type="button">+ 新建模板</button>
+        </div>
+        <div id="tplListContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+
+        <form id="tplEditorForm" class="hidden" style="border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" id="tplEditId">
+          <div class="grid-2">
+            <label class="field">模板名称 *<input class="input" id="tplName" required placeholder="例如：常规随堂听课归档表"></label>
+            <label class="field">模板说明<input class="input" id="tplDesc" placeholder="可选：用途说明"></label>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="tplIsDefault"> 设为默认归档模板
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13.5px;">栏目列表与映射规则</strong>
+            <button class="btn btn-sm" id="btnAddTplCol" type="button">+ 新增栏目</button>
+          </div>
+          <div id="tplColsEditor" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button class="btn btn-sm" id="btnCancelTpl" type="button">取消</button>
+            <button class="btn btn-primary btn-sm" type="submit">保存模板到云端</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>JSON 备份与导入（兼容旧版 TTDP 数据）</h2>
+            <p class="card-sub">导出完整云端模板与观察记录，或从本地 JSON 增量/覆盖导入。</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <button class="btn" id="btnExportTtdpJson" type="button">⬇ 导出云端完整 TTDP 备份 (.json)</button>
+          <hr style="border:none;border-top:1px solid var(--border);">
+          <label class="field">选择本地备份 / 旧版 TTDP 导出的 .json 文件
+            <input class="input" id="ttdpImportFile" type="file" accept=".json,application/json">
+          </label>
+          <div id="ttdpImportPreview" style="font-size:12.5px;color:var(--text-sub);">尚未选择有效 JSON 文件。</div>
+          <div id="overwriteBox" class="overwrite-box">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="overwriteCheck">
+              <span>覆盖导入（清空当前云端 TTDP 模板与记录后重新导入）</span>
+            </label>
+            <div id="overwriteWarn" class="hidden" style="font-size:12.5px;color:var(--danger);">
+              ⚠️ 高危提示：勾选后将先彻底清空云端 `ttdp_observations` 与 `ttdp_templates` 中的所有数据，再写入本份 JSON（不影响口语题库、听力工作台和词库）。
+            </div>
+          </div>
+          <div id="ttdpImportProgress" class="hidden" style="font-size:13px;font-weight:600;color:var(--accent);"></div>
+          <button class="btn btn-primary" id="btnRunTtdpImport" type="button" disabled>开始增量导入</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Public Supabase configuration (publishable key only — zero private keys, teacher lists, or org headers)
+  const SUPABASE_URL = 'https://kmtrswdbyiozfbgxrubb.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GCOPjR4zKqv5OOGbNn_RiQ_Sjom0bZV';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  // Neutral starter template (in-memory only until user saves their own templates to cloud)
+  const BUILTIN_STARTER_TEMPLATE = {
+    id: '__starter__',
+    name: '通用教学观察归档示范（内置中性参考）',
+    description: '公开源码仅提供中性示范结构；你可在「表头模板」中新建并保存自己的正式评估表头。',
+    is_default: false,
+    columns_json: [
+      { key: 'basic', title: '一、课堂基本信息', source_type: 'basic_info', filter_tags: '' },
+      { key: 'goals', title: '二、教学目标达成情况', source_type: 'goals', filter_tags: '' },
+      { key: 'strengths', title: '三、课堂核心亮点（事实与表现）', source_type: 'all_strengths', filter_tags: '' },
+      { key: 'delivery', title: '四、输入、练习与检验环节观察 (I / P / Check/T2)', source_type: 'by_loop_stage', filter_tags: 'I,P,Check/T2' },
+      { key: 'improvements', title: '五、待优化问题与课堂证据', source_type: 'all_improvements', filter_tags: '' },
+      { key: 'actions', title: '六、下一阶段聚焦重点与跟进建议', source_type: 'priorities_actions', filter_tags: '' }
+    ]
+  };
+
+  const SOURCE_TYPES = [
+    ['basic_info', '课堂基本信息（教师/日期/课型/课题）'],
+    ['goals', '教学目标与达成度'],
+    ['all_strengths', '全部「🌟 亮点」随堂记录'],
+    ['all_improvements', '全部「🔧 待改进」随堂记录'],
+    ['pinned_slices', '全部「⭐ 标星关键切片」'],
+    ['by_loop_stage', '按教学闭环标签筛选（如 I,P,Check/T2）'],
+    ['by_dimension', '按质量维度筛选（如 互动,反馈）'],
+    ['priorities_actions', '优先改进重点与行动建议'],
+    ['all_timeline', '完整时间轴流水记录'],
+    ['custom_blank', '自由手填栏']
+  ];
+
+  const KIND_LABELS = {
+    teacher_behaviour: '教师行为',
+    student_response: '学生反应',
+    quote: '原话摘录',
+    count: '量化计数',
+    note: '综合观察'
+  };
+
+  const GOAL_STATUS_LABELS = {
+    achieved: '已达成',
+    partially_achieved: '部分达成',
+    not_achieved: '未达成',
+    unable_to_determine: '暂无法判断'
+  };
+
+  const state = {
+    user: null,
+    templates: [],
+    observations: [],
+    activeObsId: null,
+    activeTab: 'list',
+    feedbackMode: 'formal',
+    dirty: false,
+    capKind: 'teacher_behaviour',
+    capValence: 'neutral',
+    timerRunning: false,
+    timerSeconds: 0,
+    timerInterval: null,
+    editingTplCols: [],
+    parsedImport: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const str = (v) => String(v == null ? '' : v).trim();
+  const esc = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const genId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8));
+
+  // Theme (shared with Simon's Teaching Hub)
+  const THEME_KEY = 'simon_hub_theme';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+    $('themeLabel').textContent = t === 'dark' ? '浅色' : '深色';
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  function showToast(msg, ms = 3200) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), ms);
+  }
+
+  function downloadFile(name, content, type = 'text/plain;charset=utf-8') {
+    const blob = content instanceof Blob ? content : new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+
+  async function copyText(text, okMsg = '已复制到剪贴板') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(okMsg);
+    }
+  }
+
+  function activeObs() {
+    return state.observations.find((o) => o.id === state.activeObsId) || null;
+  }
+
+  function markDirty(isDirty = true) {
+    state.dirty = isDirty;
+    $('dirtyHint').textContent = isDirty ? '● 有未保存修改，请点击「保存到云端」' : '✓ 已与云端同步';
+    $('dirtyHint').style.color = isDirty ? 'var(--danger)' : 'var(--ok-text)';
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+    if (tab === 'capture') renderCaptureWorkspace();
+    if (tab === 'feedback') renderFeedbackWorkspace();
+    if (tab === 'templates') renderTemplatesTab();
+  }
+
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Supabase Loaders
+  async function fetchAllRows(table, orderCol, ascending = false) {
+    const pageSize = 500;
+    let from = 0, all = [];
+    while (true) {
+      let q = sb.from(table).select('*').range(from, from + pageSize - 1);
+      if (orderCol) q = q.order(orderCol, { ascending });
+      const { data, error } = await q;
+      if (error) throw error;
+      if (!data || !data.length) break;
+      all = all.concat(data);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+    return all;
+  }
+
+  async function loadAllData() {
+    try {
+      const [tpls, obs] = await Promise.all([
+        fetchAllRows('ttdp_templates', 'updated_at', false),
+        fetchAllRows('ttdp_observations', 'observed_date', false)
+      ]);
+      state.templates = tpls;
+      state.observations = obs;
+      if (state.activeObsId && !obs.some((o) => o.id === state.activeObsId)) {
+        state.activeObsId = obs[0] ? obs[0].id : null;
+      }
+      renderObsList();
+      if (state.activeTab === 'capture') renderCaptureWorkspace();
+      if (state.activeTab === 'feedback') renderFeedbackWorkspace();
+      if (state.activeTab === 'templates') renderTemplatesTab();
+    } catch (err) {
+      showToast('加载云端数据失败：' + (err.message || err), 5000);
+    }
+  }
+
+  // Create New Observation
+  async function createNewObservation() {
+    const teacherName = prompt('请输入被听课教师姓名（可随时修改）：', '');
+    if (teacherName === null) return;
+    const cleanTeacher = str(teacherName) || '待填教师';
+    const today = new Date().toISOString().slice(0, 10);
+    const nowHM = new Date().toTimeString().slice(0, 5);
+    const defTpl = state.templates.find((t) => t.is_default) || state.templates[0] || null;
+    const payload = {
+      user_id: state.user.id,
+      title: `${today} · ${cleanTeacher}`,
+      teacher_name: cleanTeacher,
+      observer_name: '',
+      observed_date: today,
+      start_time: nowHM,
+      end_time: '',
+      course_type: '',
+      scene_type: '常规随堂听课',
+      lesson_topic: '',
+      observation_focus: '',
+      status: 'DRAFT',
+      template_id: defTpl ? defTpl.id : null,
+      teaching_goals: [],
+      timeline_notes: [],
+      priorities: [],
+      formal_fields_override: {},
+      peer_feedback_draft: ''
+    };
+    const { data, error } = await sb.from('ttdp_observations').insert(payload).select('*').single();
+    if (error) return alert('创建失败：' + error.message);
+    state.observations.unshift(data);
+    state.activeObsId = data.id;
+    markDirty(false);
+    renderObsList();
+    switchTab('capture');
+    showToast('已创建新的云端听课记录');
+  }
+
+  ['btnNewObsTop', 'btnNewObs', 'btnNewObsFromCapture'].forEach((id) => {
+    $(id).addEventListener('click', createNewObservation);
+  });
+
+  // Tab 1: Overview List
+  function renderObsList() {
+    const kw = $('listSearch').value.trim().toLowerCase();
+    const st = $('listStatusFilter').value;
+    const list = state.observations.filter((o) => {
+      if (st !== 'ALL' && o.status !== st) return false;
+      if (kw) {
+        const hay = [o.teacher_name, o.course_type, o.lesson_topic, o.scene_type, o.title].join(' ').toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    if (!list.length) {
+      $('obsListContainer').innerHTML = `
+        <div style="text-align:center;padding:36px 16px;border:1px dashed var(--border);border-radius:12px;">
+          <p style="font-size:14.5px;font-weight:600;margin-bottom:6px;">暂无课堂观察记录</p>
+          <p style="font-size:13px;color:var(--text-sub);">点击右上角「+ 新建听课记录」开始随堂记录，或在「表头模板与 JSON 备份」中导入旧版 TTDP 数据。</p>
+        </div>
+      `;
+      return;
+    }
+
+    $('obsListContainer').innerHTML = `<div class="obs-grid">${list.map((o) => {
+      const nCount = Array.isArray(o.timeline_notes) ? o.timeline_notes.length : 0;
+      const pCount = Array.isArray(o.priorities) ? o.priorities.length : 0;
+      const isSel = o.id === state.activeObsId;
+      return `
+        <article class="obs-card ${isSel ? 'selected' : ''}">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:15.5px;">${esc(o.teacher_name)}</strong>
+              <span class="pill ${o.status === 'PUBLISHED' ? 'pill-ok' : 'pill-warn'}">${o.status === 'PUBLISHED' ? '已定稿' : '草稿'}</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-sub);">
+              ${esc(o.observed_date)} ${o.start_time ? '· ' + esc(o.start_time) : ''} · ${esc(o.scene_type || '随堂听课')}
+            </div>
+            ${o.course_type || o.lesson_topic ? `<div style="font-size:13px;color:var(--text-main);">${esc([o.course_type, o.lesson_topic].filter(Boolean).join(' · '))}</div>` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+              <span class="pill pill-muted">⏱️ ${nCount} 条切片</span>
+              <span class="pill pill-indigo">🎯 ${pCount} 项重点</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+            <button class="btn btn-primary btn-sm" type="button" data-open-cap="${esc(o.id)}">随堂记录</button>
+            <button class="btn btn-sm" type="button" data-open-fb="${esc(o.id)}">生成反馈</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-del-obs="${esc(o.id)}" style="color:var(--danger);margin-left:auto;">删除</button>
+          </div>
+        </article>
+      `;
+    }).join('')}</div>`;
+
+    $('obsListContainer').querySelectorAll('[data-open-cap]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeObsId = btn.dataset.openCap;
+        markDirty(false);
+        renderObsList();
+        switchTab('capture');
+      });
+    });
+    $('obsListContainer').querySelectorAll('[data-open-fb]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeObsId = btn.dataset.openFb;
+        markDirty(false);
+        renderObsList();
+        switchTab('feedback');
+      });
+    });
+    $('obsListContainer').querySelectorAll('[data-del-obs]').forEach((btn) => {
+      btn.addEventListener('click', () => deleteObservation(btn.dataset.delObs));
+    });
+  }
+
+  $('listSearch').addEventListener('input', renderObsList);
+  $('listStatusFilter').addEventListener('change', renderObsList);
+
+  async function deleteObservation(id) {
+    const o = state.observations.find((x) => x.id === id);
+    if (!o) return;
+    if (!confirm(`确定永久删除「${o.teacher_name} · ${o.observed_date}」的听课记录吗？`)) return;
+    const { error } = await sb.from('ttdp_observations').delete().eq('id', id);
+    if (error) return alert('删除失败：' + error.message);
+    state.observations = state.observations.filter((x) => x.id !== id);
+    if (state.activeObsId === id) state.activeObsId = state.observations[0]?.id || null;
+    renderObsList();
+    showToast('已删除听课记录');
+  }
+
+  // Tab 2: Capture Workspace
+  function formatElapsed(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+  function updateTimerDisplay() {
+    $('timerDisplay').textContent = formatElapsed(state.timerSeconds);
+    $('timerClockNow').textContent = '当前时刻 ' + new Date().toTimeString().slice(0, 5);
+  }
+  setInterval(updateTimerDisplay, 1000);
+  updateTimerDisplay();
+
+  $('btnTimerToggle').addEventListener('click', () => {
+    if (state.timerRunning) {
+      clearInterval(state.timerInterval);
+      state.timerRunning = false;
+      $('btnTimerToggle').textContent = '▶ 继续计时';
+    } else {
+      state.timerRunning = true;
+      $('btnTimerToggle').textContent = '⏸ 暂停计时';
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds += 1;
+        updateTimerDisplay();
+      }, 1000);
+    }
+  });
+  $('btnTimerReset').addEventListener('click', () => {
+    clearInterval(state.timerInterval);
+    state.timerRunning = false;
+    state.timerSeconds = 0;
+    $('btnTimerToggle').textContent = '▶ 开始计时';
+    updateTimerDisplay();
+  });
+
+  function renderCaptureWorkspace() {
+    const obs = activeObs();
+    $('captureEmpty').classList.toggle('hidden', Boolean(obs));
+    $('captureWorkspace').classList.toggle('hidden', !obs);
+    if (!obs) return;
+
+    $('activeObsTitle').textContent = `${obs.teacher_name} · ${obs.observed_date}`;
+    $('obsTeacher').value = obs.teacher_name || '';
+    $('obsObserver').value = obs.observer_name || '';
+    $('obsDate').value = obs.observed_date || '';
+    $('obsStatus').value = obs.status || 'DRAFT';
+    $('obsCourse').value = obs.course_type || '';
+    $('obsScene').value = obs.scene_type || '常规随堂听课';
+    $('obsStart').value = obs.start_time || '';
+    $('obsEnd').value = obs.end_time || '';
+    $('obsTopic').value = obs.lesson_topic || '';
+    $('obsFocus').value = obs.observation_focus || '';
+
+    renderTimeline(obs);
+    renderGoals(obs);
+    renderPriorities(obs);
+  }
+
+  function syncMetaInputsToState() {
+    const obs = activeObs();
+    if (!obs) return;
+    obs.teacher_name = str($('obsTeacher').value) || '待填教师';
+    obs.observer_name = str($('obsObserver').value);
+    obs.observed_date = $('obsDate').value || new Date().toISOString().slice(0, 10);
+    obs.status = $('obsStatus').value;
+    obs.course_type = str($('obsCourse').value);
+    obs.scene_type = $('obsScene').value;
+    obs.start_time = str($('obsStart').value);
+    obs.end_time = str($('obsEnd').value);
+    obs.lesson_topic = str($('obsTopic').value);
+    obs.observation_focus = str($('obsFocus').value);
+    obs.title = `${obs.observed_date} · ${obs.teacher_name}${obs.course_type ? ' · ' + obs.course_type : ''}`;
+    $('activeObsTitle').textContent = obs.title;
+    markDirty(true);
+  }
+
+  ['obsTeacher','obsObserver','obsDate','obsStatus','obsCourse','obsScene','obsStart','obsEnd','obsTopic','obsFocus'].forEach((id) => {
+    $(id).addEventListener('change', syncMetaInputsToState);
+    $(id).addEventListener('input', syncMetaInputsToState);
+  });
+
+  // Kind & Valence chip selectors
+  $('kindChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.capKind = btn.dataset.kind;
+    $('kindChips').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === btn));
+  });
+  $('valenceChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    state.capValence = btn.dataset.val;
+    $('valenceChips').querySelectorAll('.chip').forEach((c) => {
+      c.classList.remove('active', 'active-ok', 'active-warn');
+      if (c === btn) {
+        if (state.capValence === 'strength') c.classList.add('active-ok');
+        else if (state.capValence === 'improvement') c.classList.add('active-warn');
+        else c.classList.add('active');
+      }
+    });
+  });
+
+  function addTimelineNote() {
+    const obs = activeObs();
+    if (!obs) return;
+    const fact = $('capFact').value.trim();
+    if (!fact) { showToast('请先输入课堂现象 / 客观事实'); return; }
+    const nowHM = new Date().toTimeString().slice(0, 5);
+    const note = {
+      id: genId(),
+      timestamp: nowHM,
+      elapsed_min: state.timerSeconds > 0 ? formatElapsed(state.timerSeconds) : '',
+      kind: state.capKind,
+      valence: state.capValence,
+      loop_stage: $('capLoop').value,
+      dimension: $('capDim').value,
+      fact,
+      comment: $('capComment').value.trim(),
+      pinned: $('capPinned').checked
+    };
+    if (!Array.isArray(obs.timeline_notes)) obs.timeline_notes = [];
+    obs.timeline_notes.push(note);
+    $('capFact').value = '';
+    $('capComment').value = '';
+    $('capPinned').checked = false;
+    markDirty(true);
+    renderTimeline(obs);
+    $('capFact').focus();
+  }
+
+  $('btnAddNote').addEventListener('click', addTimelineNote);
+  $('capFact').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      addTimelineNote();
+    }
+  });
+
+  function renderTimeline(obs) {
+    const notes = Array.isArray(obs.timeline_notes) ? obs.timeline_notes : [];
+    $('noteCountPill').textContent = `${notes.length} 条记录`;
+    if (!notes.length) {
+      $('timelineList').innerHTML = '<p style="font-size:13px;color:var(--text-muted);padding:8px 0;">尚无随堂时间轴记录，在上方输入框按 Enter 即可极速记录。</p>';
+      return;
+    }
+    $('timelineList').innerHTML = notes.map((n, idx) => {
+      const valBadge = n.valence === 'strength'
+        ? '<span class="pill pill-ok">🌟 亮点</span>'
+        : n.valence === 'improvement'
+          ? '<span class="pill pill-warn">🔧 待改进</span>'
+          : '<span class="pill pill-muted">📝 中性</span>';
+      return `
+        <div class="note-row ${esc(n.valence || 'neutral')}">
+          <div class="note-head">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="ts-tag">#${idx + 1} · ${esc(n.timestamp || '')}${n.elapsed_min ? ' (+' + esc(n.elapsed_min) + ')' : ''}</span>
+              <span class="pill pill-muted">${esc(KIND_LABELS[n.kind] || '观察')}</span>
+              ${valBadge}
+              ${n.loop_stage ? `<span class="pill pill-indigo">${esc(n.loop_stage)}</span>` : ''}
+              ${n.dimension ? `<span class="pill pill-accent">${esc(n.dimension)}</span>` : ''}
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-ghost" type="button" data-pin-note="${esc(n.id)}" title="标星为关键切片">${n.pinned ? '⭐ 已标星' : '☆ 标星'}</button>
+              <button class="btn btn-sm btn-ghost" type="button" data-edit-note="${esc(n.id)}">编辑</button>
+              <button class="btn btn-sm btn-ghost" type="button" data-del-note="${esc(n.id)}" style="color:var(--danger);">删除</button>
+            </div>
+          </div>
+          <div class="note-fact">${esc(n.fact)}</div>
+          ${n.comment ? `<div class="note-comment">💡 点评：${esc(n.comment)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    $('timelineList').querySelectorAll('[data-pin-note]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = obs.timeline_notes.find((x) => x.id === btn.dataset.pinNote);
+        if (!n) return;
+        n.pinned = !n.pinned;
+        markDirty(true);
+        renderTimeline(obs);
+      });
+    });
+    $('timelineList').querySelectorAll('[data-edit-note]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = obs.timeline_notes.find((x) => x.id === btn.dataset.editNote);
+        if (!n) return;
+        const newFact = prompt('修改课堂现象（事实）：', n.fact);
+        if (newFact === null) return;
+        const newComment = prompt('修改教师即时点评：', n.comment || '');
+        if (newComment === null) return;
+        n.fact = str(newFact) || n.fact;
+        n.comment = str(newComment);
+        markDirty(true);
+        renderTimeline(obs);
+      });
+    });
+    $('timelineList').querySelectorAll('[data-del-note]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        obs.timeline_notes = obs.timeline_notes.filter((x) => x.id !== btn.dataset.delNote);
+        markDirty(true);
+        renderTimeline(obs);
+      });
+    });
+  }
+
+  // Goals & Priorities
+  function renderGoals(obs) {
+    const goals = Array.isArray(obs.teaching_goals) ? obs.teaching_goals : [];
+    if (!goals.length) {
+      $('goalsList').innerHTML = '<p style="font-size:13px;color:var(--text-muted);">暂未添加教学目标（可选）。</p>';
+      return;
+    }
+    $('goalsList').innerHTML = goals.map((g, i) => `
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="input" data-goal-text="${i}" value="${esc(g.text || '')}" placeholder="本节课教学目标 ${i + 1}">
+          <select data-goal-status="${i}" style="width:auto;min-width:120px;">
+            ${Object.entries(GOAL_STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${g.status === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm btn-ghost" type="button" data-del-goal="${i}" style="color:var(--danger);">✕</button>
+        </div>
+        <input class="input" data-goal-rat="${i}" value="${esc(g.rationale || '')}" placeholder="达成度简短依据（可选）">
+      </div>
+    `).join('');
+
+    $('goalsList').querySelectorAll('[data-goal-text]').forEach((el) => el.addEventListener('input', () => { obs.teaching_goals[Number(el.dataset.goalText)].text = el.value; markDirty(true); }));
+    $('goalsList').querySelectorAll('[data-goal-status]').forEach((el) => el.addEventListener('change', () => { obs.teaching_goals[Number(el.dataset.goalStatus)].status = el.value; markDirty(true); }));
+    $('goalsList').querySelectorAll('[data-goal-rat]').forEach((el) => el.addEventListener('input', () => { obs.teaching_goals[Number(el.dataset.goalRat)].rationale = el.value; markDirty(true); }));
+    $('goalsList').querySelectorAll('[data-del-goal]').forEach((el) => el.addEventListener('click', () => { obs.teaching_goals.splice(Number(el.dataset.delGoal), 1); markDirty(true); renderGoals(obs); }));
+  }
+
+  $('btnAddGoal').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    if (!Array.isArray(obs.teaching_goals)) obs.teaching_goals = [];
+    if (obs.teaching_goals.length >= 3) return showToast('教学目标建议聚焦 0–3 条');
+    obs.teaching_goals.push({ id: genId(), text: '', status: 'unable_to_determine', rationale: '' });
+    markDirty(true);
+    renderGoals(obs);
+  });
+
+  function renderPriorities(obs) {
+    const prios = Array.isArray(obs.priorities) ? obs.priorities : [];
+    if (!prios.length) {
+      $('prioritiesList').innerHTML = '<p style="font-size:13px;color:var(--text-muted);">暂未添加优先重点与微调建议（建议 1–3 项）。</p>';
+      return;
+    }
+    $('prioritiesList').innerHTML = prios.map((p, i) => `
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="pill pill-indigo">重点 ${i + 1}</span>
+          <input class="input" data-prio-title="${i}" value="${esc(p.title || '')}" placeholder="核心聚焦问题（如：延长提问等待时间）">
+          <button class="btn btn-sm btn-ghost" type="button" data-del-prio="${i}" style="color:var(--danger);">✕</button>
+        </div>
+        <textarea data-prio-action="${i}" rows="2" placeholder="下节课具体微调动作（谁在什么环节怎么做、下次听课观察什么）…">${esc(p.action || '')}</textarea>
+      </div>
+    `).join('');
+
+    $('prioritiesList').querySelectorAll('[data-prio-title]').forEach((el) => el.addEventListener('input', () => { obs.priorities[Number(el.dataset.prioTitle)].title = el.value; markDirty(true); }));
+    $('prioritiesList').querySelectorAll('[data-prio-action]').forEach((el) => el.addEventListener('input', () => { obs.priorities[Number(el.dataset.prioAction)].action = el.value; markDirty(true); }));
+    $('prioritiesList').querySelectorAll('[data-del-prio]').forEach((el) => el.addEventListener('click', () => { obs.priorities.splice(Number(el.dataset.delPrio), 1); markDirty(true); renderPriorities(obs); }));
+  }
+
+  $('btnAddPrio').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    if (!Array.isArray(obs.priorities)) obs.priorities = [];
+    if (obs.priorities.length >= 3) return showToast('单次观察建议最多聚焦 3 项优先重点');
+    obs.priorities.push({ id: genId(), title: '', action: '' });
+    markDirty(true);
+    renderPriorities(obs);
+  });
+
+  async function saveActiveObservation(silent = false) {
+    const obs = activeObs();
+    if (!obs) return;
+    const payload = {
+      title: obs.title,
+      teacher_name: obs.teacher_name,
+      observer_name: obs.observer_name,
+      observed_date: obs.observed_date,
+      start_time: obs.start_time,
+      end_time: obs.end_time,
+      course_type: obs.course_type,
+      scene_type: obs.scene_type,
+      lesson_topic: obs.lesson_topic,
+      observation_focus: obs.observation_focus,
+      status: obs.status,
+      template_id: obs.template_id && obs.template_id !== '__starter__' ? obs.template_id : null,
+      teaching_goals: obs.teaching_goals || [],
+      timeline_notes: obs.timeline_notes || [],
+      priorities: obs.priorities || [],
+      formal_fields_override: obs.formal_fields_override || {},
+      peer_feedback_draft: obs.peer_feedback_draft || ''
+    };
+    const { error } = await sb.from('ttdp_observations').update(payload).eq('id', obs.id);
+    if (error) return alert('保存到云端失败：' + error.message);
+    markDirty(false);
+    renderObsList();
+    if (!silent) showToast('已保存到 Supabase 云端');
+  }
+
+  $('btnSaveObs').addEventListener('click', () => saveActiveObservation(false));
+  $('btnJumpFeedback').addEventListener('click', async () => {
+    if (state.dirty) await saveActiveObservation(true);
+    switchTab('feedback');
+  });
+
+  // Tab 3: Dual-Mode Feedback Generator
+  function allSelectableTemplates() {
+    return state.templates.length ? state.templates : [BUILTIN_STARTER_TEMPLATE];
+  }
+
+  function currentFeedbackTemplate(obs) {
+    const list = allSelectableTemplates();
+    if (obs.template_id) {
+      const found = list.find((t) => t.id === obs.template_id);
+      if (found) return found;
+    }
+    return list.find((t) => t.is_default) || list[0];
+  }
+
+  function formatNoteLine(n) {
+    const ts = n.timestamp ? `[${n.timestamp}${n.elapsed_min ? ' +' + n.elapsed_min : ''}] ` : '';
+    const tags = [n.loop_stage, n.dimension].filter(Boolean).join('/');
+    const tagStr = tags ? `（${tags}）` : '';
+    return `${ts}${tagStr}${n.fact}${n.comment ? ' → 点评：' + n.comment : ''}`;
+  }
+
+  function computeFormalColumnText(obs, col) {
+    const notes = Array.isArray(obs.timeline_notes) ? obs.timeline_notes : [];
+    const goals = Array.isArray(obs.teaching_goals) ? obs.teaching_goals : [];
+    const prios = Array.isArray(obs.priorities) ? obs.priorities : [];
+    const tags = str(col.filter_tags).split(/[,，、\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+    switch (col.source_type) {
+      case 'basic_info':
+        return [
+          `被听课教师：${obs.teacher_name}`,
+          `听课日期：${obs.observed_date}${obs.start_time ? ' ' + obs.start_time : ''}${obs.end_time ? '–' + obs.end_time : ''}`,
+          obs.observer_name ? `听课人：${obs.observer_name}` : '',
+          `场景与课型：${[obs.scene_type, obs.course_type].filter(Boolean).join(' · ')}`,
+          obs.lesson_topic ? `本节课题：${obs.lesson_topic}` : '',
+          obs.observation_focus ? `观课重点：${obs.observation_focus}` : ''
+        ].filter(Boolean).join('\n');
+      case 'goals':
+        return goals.length
+          ? goals.map((g, i) => `${i + 1}. ${g.text || '（未填目标）'} — 【${GOAL_STATUS_LABELS[g.status] || g.status}】${g.rationale ? '：' + g.rationale : ''}`).join('\n')
+          : '本次未设定具体目标条目。';
+      case 'all_strengths': {
+        const matched = notes.filter((n) => n.valence === 'strength');
+        return matched.length ? matched.map((n, i) => `${i + 1}. ${formatNoteLine(n)}`).join('\n') : '（暂未标记亮点条目）';
+      }
+      case 'all_improvements': {
+        const matched = notes.filter((n) => n.valence === 'improvement');
+        return matched.length ? matched.map((n, i) => `${i + 1}. ${formatNoteLine(n)}`).join('\n') : '（暂未标记待改进条目）';
+      }
+      case 'pinned_slices': {
+        const matched = notes.filter((n) => n.pinned);
+        return matched.length ? matched.map((n, i) => `${i + 1}. ${formatNoteLine(n)}`).join('\n') : '（暂未标星关键切片）';
+      }
+      case 'by_loop_stage': {
+        const matched = notes.filter((n) => n.loop_stage && (!tags.length || tags.includes(n.loop_stage.toLowerCase())));
+        return matched.length ? matched.map((n, i) => `${i + 1}. ${formatNoteLine(n)}`).join('\n') : '（对应教学闭环环节暂无记录）';
+      }
+      case 'by_dimension': {
+        const matched = notes.filter((n) => n.dimension && (!tags.length || tags.includes(n.dimension.toLowerCase())));
+        return matched.length ? matched.map((n, i) => `${i + 1}. ${formatNoteLine(n)}`).join('\n') : '（对应维度暂无记录）';
+      }
+      case 'priorities_actions':
+        return prios.length
+          ? prios.map((p, i) => `${i + 1}. 【${p.title || '待填重点'}】${p.action ? '\n   建议动作：' + p.action : ''}`).join('\n')
+          : '（暂未填写优先重点与微调动作）';
+      case 'all_timeline':
+        return notes.length ? notes.map((n, i) => `${i + 1}. ${formatNoteLine(n)}`).join('\n') : '（暂无时间轴记录）';
+      default:
+        return '';
+    }
+  }
+
+  function generatePeerFeedback(obs) {
+    const notes = Array.isArray(obs.timeline_notes) ? obs.timeline_notes : [];
+    const prios = Array.isArray(obs.priorities) ? obs.priorities : [];
+    const strengths = notes.filter((n) => n.valence === 'strength');
+    const slices = notes.filter((n) => n.pinned || n.valence === 'improvement').slice(0, 6);
+
+    const lines = [
+      `Hi ${obs.teacher_name}，整理了今天（${obs.observed_date}${obs.course_type ? ' · ' + obs.course_type : ''}）随堂听课的复盘要点，供一起磨课参考：`,
+      '',
+      '### 🌟 一、课堂亮点肯定'
+    ];
+    if (strengths.length) {
+      strengths.forEach((n, i) => lines.push(`${i + 1}. ${formatNoteLine(n)}`));
+    } else {
+      lines.push('1. 整体课堂推进自然顺畅（可在随堂记录中标出 🌟 亮点以自动汇总）。');
+    }
+
+    lines.push('', '### ⏱️ 二、带时间戳的关键课堂切片');
+    if (slices.length) {
+      slices.forEach((n, i) => {
+        const ts = n.timestamp ? `[${n.timestamp}${n.elapsed_min ? ' +' + n.elapsed_min : ''}]` : `#${i + 1}`;
+        lines.push(`- ${ts} **现象**：${n.fact}`);
+        if (n.comment) lines.push(`  - **讨论视角**：${n.comment}`);
+      });
+    } else {
+      lines.push('- 本次暂未标星重点切片，可结合完整课堂节奏复盘。');
+    }
+
+    lines.push('', '### 🎯 三、下节课可尝试的微调建议');
+    if (prios.length) {
+      prios.forEach((p, i) => {
+        lines.push(`${i + 1}. **${p.title || '聚焦重点'}**`);
+        if (p.action) lines.push(`   - 具体做法：${p.action}`);
+      });
+    } else {
+      lines.push('1. 可结合以上切片选定 1–2 个最容易落地的小动作在下节课试跑，下次听课我们一起看学生反应变化。');
+    }
+
+    lines.push('', '以上均基于今天观察到的课堂片段，欢迎你随时补充你的备课意图和感受，我们一起打磨！');
+    return lines.join('\n');
+  }
+
+  function renderFeedbackWorkspace() {
+    const obs = activeObs();
+    $('feedbackEmpty').classList.toggle('hidden', Boolean(obs));
+    $('feedbackWorkspace').classList.toggle('hidden', !obs);
+    if (!obs) return;
+
+    $('fbHeaderTitle').textContent = `双模式反馈 · ${obs.teacher_name} (${obs.observed_date})`;
+
+    const tpls = allSelectableTemplates();
+    const curTpl = currentFeedbackTemplate(obs);
+    $('fbTemplateSelect').innerHTML = tpls.map((t) =>
+      `<option value="${esc(t.id)}" ${t.id === curTpl.id ? 'selected' : ''}>${esc(t.name)}</option>`
+    ).join('');
+
+    renderFormalColumns(obs, curTpl);
+    $('peerFeedbackText').value = obs.peer_feedback_draft || '';
+  }
+
+  function renderFormalColumns(obs, tpl) {
+    const cols = Array.isArray(tpl.columns_json) ? tpl.columns_json : [];
+    const overrides = obs.formal_fields_override || {};
+    $('formalColsContainer').innerHTML = cols.map((col) => {
+      const val = Object.prototype.hasOwnProperty.call(overrides, col.key)
+        ? overrides[col.key]
+        : computeFormalColumnText(obs, col);
+      return `
+        <div class="formal-col-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:14px;">${esc(col.title)}</strong>
+            <button class="btn btn-sm" type="button" data-copy-col="${esc(col.key)}">📋 复制本栏</button>
+          </div>
+          <textarea data-formal-col="${esc(col.key)}" rows="4">${esc(val)}</textarea>
+        </div>
+      `;
+    }).join('');
+
+    $('formalColsContainer').querySelectorAll('[data-formal-col]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        if (!obs.formal_fields_override) obs.formal_fields_override = {};
+        obs.formal_fields_override[ta.dataset.formalCol] = ta.value;
+        markDirty(true);
+      });
+    });
+    $('formalColsContainer').querySelectorAll('[data-copy-col]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ta = $('formalColsContainer').querySelector(`[data-formal-col="${CSS.escape(btn.dataset.copyCol)}"]`);
+        if (ta) copyText(ta.value, '已复制该栏内容');
+      });
+    });
+  }
+
+  $('fbTemplateSelect').addEventListener('change', (e) => {
+    const obs = activeObs();
+    if (!obs) return;
+    obs.template_id = e.target.value === '__starter__' ? null : e.target.value;
+    markDirty(true);
+    renderFormalColumns(obs, currentFeedbackTemplate(obs));
+  });
+
+  $('btnAutoFillFormal').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    const tpl = currentFeedbackTemplate(obs);
+    if (obs.formal_fields_override && Object.keys(obs.formal_fields_override).length > 0) {
+      if (!confirm('将按当前随堂记录重新生成各栏内容，覆盖你在正式表中手动修改的文字，确定吗？')) return;
+    }
+    const next = {};
+    for (const col of (tpl.columns_json || [])) {
+      next[col.key] = computeFormalColumnText(obs, col);
+    }
+    obs.formal_fields_override = next;
+    markDirty(true);
+    renderFormalColumns(obs, tpl);
+    showToast('已根据随堂记录自动填充各栏');
+  });
+
+  $('btnSaveFormal').addEventListener('click', () => saveActiveObservation(false));
+
+  $('btnCopyFormalMd').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    const tpl = currentFeedbackTemplate(obs);
+    const lines = [`# ${tpl.name} — ${obs.teacher_name} (${obs.observed_date})`, ''];
+    for (const col of (tpl.columns_json || [])) {
+      const ta = $('formalColsContainer').querySelector(`[data-formal-col="${CSS.escape(col.key)}"]`);
+      lines.push(`## ${col.title}`, '', ta ? ta.value : '', '');
+    }
+    copyText(lines.join('\n'), '已复制整表 Markdown');
+  });
+
+  $('btnExportFormalXlsx').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    const tpl = currentFeedbackTemplate(obs);
+    const rows = [['栏目名称', '评估与观察内容']];
+    for (const col of (tpl.columns_json || [])) {
+      const ta = $('formalColsContainer').querySelector(`[data-formal-col="${CSS.escape(col.key)}"]`);
+      rows.push([col.title, ta ? ta.value : '']);
+    }
+    const safeName = `${obs.observed_date}_${obs.teacher_name}_正式听课归档`.replace(/[\\/:*?"<>|]/g, '_');
+    if (typeof window.XLSX === 'undefined') {
+      const csv = '\ufeff' + rows.map((r) => r.map((c) => '"' + String(c).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+      downloadFile(safeName + '.csv', csv, 'text/csv;charset=utf-8');
+      showToast('SheetJS 未加载，已自动降级导出 CSV');
+      return;
+    }
+    const wb = window.XLSX.utils.book_new();
+    const ws = window.XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 28 }, { wch: 80 }];
+    window.XLSX.utils.book_append_sheet(wb, ws, '听课归档表');
+    window.XLSX.writeFile(wb, safeName + '.xlsx');
+    showToast('已导出正式归档 Excel');
+  });
+
+  $('btnModeFormal').addEventListener('click', () => {
+    state.feedbackMode = 'formal';
+    $('btnModeFormal').classList.add('active');
+    $('btnModePeer').classList.remove('active');
+    $('formalModePanel').classList.remove('hidden');
+    $('peerModePanel').classList.add('hidden');
+  });
+  $('btnModePeer').addEventListener('click', () => {
+    state.feedbackMode = 'peer';
+    $('btnModePeer').classList.add('active');
+    $('btnModeFormal').classList.remove('active');
+    $('peerModePanel').classList.remove('hidden');
+    $('formalModePanel').classList.add('hidden');
+  });
+
+  $('btnGenPeer').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    if (obs.peer_feedback_draft && !confirm('当前沟通版已有文字，是否按最新随堂记录重新生成？')) return;
+    obs.peer_feedback_draft = generatePeerFeedback(obs);
+    $('peerFeedbackText').value = obs.peer_feedback_draft;
+    markDirty(true);
+    showToast('已生成同伴磨课批课沟通版');
+  });
+
+  $('peerFeedbackText').addEventListener('input', (e) => {
+    const obs = activeObs();
+    if (!obs) return;
+    obs.peer_feedback_draft = e.target.value;
+    markDirty(true);
+  });
+  $('btnSavePeer').addEventListener('click', () => saveActiveObservation(false));
+  $('btnCopyPeer').addEventListener('click', () => copyText($('peerFeedbackText').value, '已复制同伴沟通版反馈'));
+  $('btnExportPeerMd').addEventListener('click', () => {
+    const obs = activeObs();
+    if (!obs) return;
+    downloadFile(`${obs.observed_date}_${obs.teacher_name}_同伴复盘反馈.md`, $('peerFeedbackText').value);
+  });
+
+  // Tab 4: Templates Manager & JSON Backup
+  function renderTemplatesTab() {
+    if (!state.templates.length) {
+      $('tplListContainer').innerHTML = `
+        <div class="alert alert-warn">
+          云端尚未创建自定义表头模板。你可以点击「+ 新建模板」（会自动预填 6 个中性示范栏目，你可自由改为自己的正式评估表头）。
+        </div>
+      `;
+    } else {
+      $('tplListContainer').innerHTML = state.templates.map((t) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+          <div>
+            <strong style="font-size:14px;">${esc(t.name)}</strong>
+            ${t.is_default ? '<span class="pill pill-ok" style="margin-left:6px;">默认</span>' : ''}
+            <div style="font-size:12px;color:var(--text-sub);">${(t.columns_json || []).length} 个栏目${t.description ? ' · ' + esc(t.description) : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" type="button" data-edit-tpl="${esc(t.id)}">编辑</button>
+            <button class="btn btn-sm btn-ghost" type="button" data-del-tpl="${esc(t.id)}" style="color:var(--danger);">删除</button>
+          </div>
+        </div>
+      `).join('');
+
+      $('tplListContainer').querySelectorAll('[data-edit-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => openTplEditor(state.templates.find((x) => x.id === btn.dataset.editTpl)));
+      });
+      $('tplListContainer').querySelectorAll('[data-del-tpl]').forEach((btn) => {
+        btn.addEventListener('click', () => deleteTemplate(btn.dataset.delTpl));
+      });
+    }
+  }
+
+  function renderTplColsEditor() {
+    $('tplColsEditor').innerHTML = state.editingTplCols.map((col, idx) => `
+      <div class="tpl-col-row">
+        <input class="input" data-tc-title="${idx}" value="${esc(col.title)}" placeholder="栏目名称">
+        <select data-tc-src="${idx}">
+          ${SOURCE_TYPES.map(([k, lbl]) => `<option value="${k}" ${col.source_type === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+        </select>
+        <input class="input" data-tc-tags="${idx}" value="${esc(col.filter_tags || '')}" placeholder="筛选标签（如 I,P 或 互动）">
+        <button class="btn btn-sm btn-ghost" type="button" data-tc-del="${idx}" style="color:var(--danger);">✕</button>
+      </div>
+    `).join('');
+
+    $('tplColsEditor').querySelectorAll('[data-tc-title]').forEach((el) => el.addEventListener('input', () => { state.editingTplCols[Number(el.dataset.tcTitle)].title = el.value; }));
+    $('tplColsEditor').querySelectorAll('[data-tc-src]').forEach((el) => el.addEventListener('change', () => { state.editingTplCols[Number(el.dataset.tcSrc)].source_type = el.value; }));
+    $('tplColsEditor').querySelectorAll('[data-tc-tags]').forEach((el) => el.addEventListener('input', () => { state.editingTplCols[Number(el.dataset.tcTags)].filter_tags = el.value; }));
+    $('tplColsEditor').querySelectorAll('[data-tc-del]').forEach((el) => el.addEventListener('click', () => { state.editingTplCols.splice(Number(el.dataset.tcDel), 1); renderTplColsEditor(); }));
+  }
+
+  function openTplEditor(tpl) {
+    if (tpl) {
+      $('tplEditId').value = tpl.id;
+      $('tplName').value = tpl.name;
+      $('tplDesc').value = tpl.description || '';
+      $('tplIsDefault').checked = Boolean(tpl.is_default);
+      state.editingTplCols = JSON.parse(JSON.stringify(tpl.columns_json || []));
+    } else {
+      $('tplEditId').value = '';
+      $('tplName').value = '';
+      $('tplDesc').value = '';
+      $('tplIsDefault').checked = state.templates.length === 0;
+      state.editingTplCols = JSON.parse(JSON.stringify(BUILTIN_STARTER_TEMPLATE.columns_json));
+    }
+    renderTplColsEditor();
+    $('tplEditorForm').classList.remove('hidden');
+  }
+
+  $('btnNewTpl').addEventListener('click', () => openTplEditor(null));
+  $('btnCancelTpl').addEventListener('click', () => $('tplEditorForm').classList.add('hidden'));
+  $('btnAddTplCol').addEventListener('click', () => {
+    state.editingTplCols.push({ key: 'col_' + Date.now(), title: '新栏目', source_type: 'custom_blank', filter_tags: '' });
+    renderTplColsEditor();
+  });
+
+  $('tplEditorForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = $('tplEditId').value;
+    const isDef = $('tplIsDefault').checked;
+    try {
+      if (isDef) {
+        await sb.from('ttdp_templates').update({ is_default: false }).eq('user_id', state.user.id).eq('is_default', true);
+      }
+      const cols = state.editingTplCols.map((c, idx) => ({
+        key: c.key || ('col_' + idx),
+        title: str(c.title) || ('栏目 ' + (idx + 1)),
+        source_type: c.source_type || 'custom_blank',
+        filter_tags: str(c.filter_tags)
+      }));
+      const payload = {
+        user_id: state.user.id,
+        name: str($('tplName').value),
+        description: str($('tplDesc').value),
+        is_default: isDef,
+        columns_json: cols
+      };
+      if (editId) {
+        const { error } = await sb.from('ttdp_templates').update(payload).eq('id', editId);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from('ttdp_templates').insert(payload);
+        if (error) throw error;
+      }
+      $('tplEditorForm').classList.add('hidden');
+      showToast('归档表头模板已保存到云端');
+      await loadAllData();
+    } catch (err) {
+      alert('保存模板失败：' + (err.message || err));
+    }
+  });
+
+  async function deleteTemplate(id) {
+    if (!confirm('确定删除此表头模板吗？（已保存的观察记录不会受影响）')) return;
+    const { error } = await sb.from('ttdp_templates').delete().eq('id', id);
+    if (error) return alert('删除失败：' + error.message);
+    showToast('已删除模板');
+    await loadAllData();
+  }
+
+  // JSON Export & Import
+  $('btnExportTtdpJson').addEventListener('click', () => {
+    const payload = {
+      format: 'simon-hub-ttdp-backup',
+      schema_version: 1,
+      exported_at: new Date().toISOString(),
+      templates: state.templates.map((t) => ({
+        legacy_id: t.id,
+        name: t.name,
+        description: t.description,
+        is_default: t.is_default,
+        columns_json: t.columns_json
+      })),
+      observations: state.observations.map((o) => ({
+        legacy_id: o.id,
+        title: o.title,
+        teacher_name: o.teacher_name,
+        observer_name: o.observer_name,
+        observed_date: o.observed_date,
+        start_time: o.start_time,
+        end_time: o.end_time,
+        course_type: o.course_type,
+        scene_type: o.scene_type,
+        lesson_topic: o.lesson_topic,
+        observation_focus: o.observation_focus,
+        status: o.status,
+        template_legacy_id: o.template_id,
+        teaching_goals: o.teaching_goals,
+        timeline_notes: o.timeline_notes,
+        priorities: o.priorities,
+        formal_fields_override: o.formal_fields_override,
+        peer_feedback_draft: o.peer_feedback_draft
+      }))
+    };
+    downloadFile(`ttdp_cloud_backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(payload, null, 2), 'application/json');
+    showToast('已导出云端 TTDP 完整备份 JSON');
+  });
+
+  $('overwriteCheck').addEventListener('change', () => {
+    const armed = $('overwriteCheck').checked;
+    $('overwriteBox').classList.toggle('armed', armed);
+    $('overwriteWarn').classList.toggle('hidden', !armed);
+    const btn = $('btnRunTtdpImport');
+    btn.classList.toggle('btn-danger', armed);
+    btn.classList.toggle('btn-primary', !armed);
+    btn.textContent = armed ? '确认清空并覆盖导入' : '开始增量导入';
+  });
+
+  $('ttdpImportFile').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      const obsList = Array.isArray(obj.observations) ? obj.observations : (Array.isArray(obj.activities) ? obj.activities : null);
+      const tplList = Array.isArray(obj.templates) ? obj.templates : [];
+      if (!obsList && !tplList.length) throw new Error('JSON 必须包含 observations 或 templates 数组。');
+      state.parsedImport = { templates: tplList, observations: obsList || [] };
+      $('ttdpImportPreview').innerHTML = `已解析：<strong>${tplList.length}</strong> 个表头模板 · <strong>${(obsList || []).length}</strong> 条课堂观察记录`;
+      $('btnRunTtdpImport').disabled = false;
+    } catch (err) {
+      state.parsedImport = null;
+      $('ttdpImportPreview').innerHTML = `<span style="color:var(--danger);">解析失败：${esc(err.message)}</span>`;
+      $('btnRunTtdpImport').disabled = true;
+    }
+  });
+
+  $('btnRunTtdpImport').addEventListener('click', async () => {
+    const data = state.parsedImport;
+    if (!data) return;
+    const overwrite = $('overwriteCheck').checked;
+    if (overwrite && !confirm(`再次确认：勾选了【覆盖导入】，将清空云端所有 TTDP 模板与听课记录，再写入 ${data.observations.length} 条记录。确定继续吗？`)) return;
+
+    const btn = $('btnRunTtdpImport');
+    const prog = $('ttdpImportProgress');
+    btn.disabled = true;
+    prog.classList.remove('hidden');
+    try {
+      const uid = state.user.id;
+      if (overwrite) {
+        prog.textContent = '正在清空云端旧 TTDP 数据…';
+        const r1 = await sb.from('ttdp_observations').delete().eq('user_id', uid);
+        if (r1.error) throw r1.error;
+        const r2 = await sb.from('ttdp_templates').delete().eq('user_id', uid);
+        if (r2.error) throw r2.error;
+      }
+
+      const tplMap = new Map();
+      let hasDef = overwrite ? false : state.templates.some((t) => t.is_default);
+      for (const t of data.templates) {
+        prog.textContent = `正在导入表头模板：${t.name || ''}…`;
+        const wantDef = Boolean(t.is_default) && !hasDef;
+        if (wantDef) hasDef = true;
+        const { data: ins, error } = await sb.from('ttdp_templates').upsert({
+          user_id: uid,
+          name: str(t.name) || '导入模板',
+          description: str(t.description),
+          is_default: wantDef,
+          columns_json: Array.isArray(t.columns_json) ? t.columns_json : []
+        }, { onConflict: 'user_id,name' }).select('id').single();
+        if (error) throw error;
+        if (t.legacy_id || t.id) tplMap.set(t.legacy_id || t.id, ins.id);
+      }
+
+      if (data.observations.length) {
+        const rows = data.observations.map((o) => ({
+          user_id: uid,
+          legacy_id: str(o.legacy_id || o.id),
+          title: str(o.title) || `${o.observed_date || new Date().toISOString().slice(0, 10)} · ${o.teacher_name || '导入教师'}`,
+          teacher_name: str(o.teacher_name || o.teacher) || '待填教师',
+          observer_name: str(o.observer_name || o.observer),
+          observed_date: o.observed_date || new Date().toISOString().slice(0, 10),
+          start_time: str(o.start_time),
+          end_time: str(o.end_time),
+          course_type: str(o.course_type || o.lesson_context),
+          scene_type: str(o.scene_type) || '常规随堂听课',
+          lesson_topic: str(o.lesson_topic),
+          observation_focus: str(o.observation_focus),
+          status: ['DRAFT','PUBLISHED','ARCHIVED'].includes(o.status) ? o.status : 'DRAFT',
+          template_id: tplMap.get(o.template_legacy_id || o.template_id) || null,
+          teaching_goals: Array.isArray(o.teaching_goals) ? o.teaching_goals : [],
+          timeline_notes: Array.isArray(o.timeline_notes) ? o.timeline_notes : [],
+          priorities: Array.isArray(o.priorities) ? o.priorities : [],
+          formal_fields_override: (o.formal_fields_override && typeof o.formal_fields_override === 'object') ? o.formal_fields_override : {},
+          peer_feedback_draft: str(o.peer_feedback_draft)
+        }));
+        for (let i = 0; i < rows.length; i += 50) {
+          prog.textContent = `正在导入观察记录 ${Math.min(i + 50, rows.length)} / ${rows.length}…`;
+          const { error } = await sb.from('ttdp_observations').insert(rows.slice(i, i + 50));
+          if (error) throw error;
+        }
+      }
+
+      prog.textContent = '导入完成！';
+      showToast(`导入成功：${data.templates.length} 个模板，${data.observations.length} 条观察记录`);
+      await loadAllData();
+    } catch (err) {
+      prog.textContent = '导入失败：' + (err.message || err);
+      alert('导入失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Auth
+  function setSignedInUI(user) {
+    state.user = user;
+    const on = Boolean(user);
+    $('authView').classList.toggle('hidden', on);
+    $('appView').classList.toggle('hidden', !on);
+    $('btnNewObsTop').classList.toggle('hidden', !on);
+    $('btnSignOut').classList.toggle('hidden', !on);
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = $('authError');
+    const btn = $('btnLoginSubmit');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '正在验证登录…';
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: str($('loginEmail').value),
+        password: $('loginPassword').value
+      });
+      if (error) throw error;
+      $('loginPassword').value = '';
+      setSignedInUI(data.user);
+      await loadAllData();
+    } catch (err) {
+      errBox.textContent = '登录失败：' + (err.message || err);
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登录进入 TTDP';
+    }
+  });
+
+  $('btnSignOut').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    state.templates = [];
+    state.observations = [];
+    state.activeObsId = null;
+    setSignedInUI(null);
+    showToast('已退出登录');
+  });
+
+  (async function init() {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      setSignedInUI(data.session.user);
+      await loadAllData();
+    } else {
+      setSignedInUI(null);
+    }
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') setSignedInUI(null);
+      else if (event === 'SIGNED_IN' && session && session.user && !state.user) {
+        setSignedInUI(session.user);
+        loadAllData();
+      }
+    });
+  })();
+})();
+</script>
+</body>
+</html>
