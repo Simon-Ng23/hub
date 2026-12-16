@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>DARE / 三选一 · 双语大冒险抽签</title>
+<style>
+
+  :root{--bg:#101413;--bg2:#161c1a;--card:#202824;--line:#3a4640;--muted:#9faea4;--text:#f0eee5;--accent:#c5ae7f;--accent2:#e7d5a9;--olive:#a1bba1;--danger:#e5ac96;--radius:18px}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Avenir Next,Avenir,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+  body{background:radial-gradient(ellipse at 50% -10%,#35403960 0,transparent 45%),linear-gradient(135deg,#151a18 0%,#0e1110 100%);min-height:100svh}
+  button,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,textarea:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+  .shell{max-width:1600px;margin:0 auto;padding:clamp(20px,3.1vw,52px);min-height:100svh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #56635a50;padding-bottom:22px}
+  .brand{display:flex;align-items:center;gap:16px}
+  .brandmark{width:45px;height:45px;border:1px solid #867c6388;display:grid;place-items:center;font-size:19px;font-weight:700;color:var(--accent);border-radius:12px;letter-spacing:-.07em}
+  .brandtext{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+  .brandtitle{font-size:20px;font-weight:600;letter-spacing:.02em;margin-top:2px}
+  .tools{display:flex;gap:9px;flex-wrap:wrap;justify-content:end}
+  .smallbtn{background:#ffffff08;border:1px solid #77837966;border-radius:10px;color:#d9e0d5;padding:10px 14px;font-size:13px}
+  .smallbtn:hover{background:#ffffff18}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:50px 0 30px}
+  .eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--accent);font-size:11px;letter-spacing:.27em;font-weight:650;text-transform:uppercase}
+  .eyebrow:before,.eyebrow:after{content:"";height:1px;width:30px;background:#a28f66}
+  h1{font-size:clamp(38px,6.5vw,84px);text-align:center;letter-spacing:-.045em;font-weight:600;margin:16px 0 8px;line-height:1.15}
+  .sub{text-align:center;color:#acb8af;line-height:1.65;font-size:clamp(13px,1.35vw,17px);margin:0 0 43px}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,26px)}
+  .card{position:relative;min-height:clamp(255px,28vw,340px);padding:clamp(20px,2.5vw,34px);border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,#29312b 0%,#1b211e 68%,#171c19 100%);box-shadow:inset 0 1px 0 #ffffff0b;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:12px;color:var(--text);width:100%;transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;cursor:default}
+  .card:before{content:"";position:absolute;inset:10px;pointer-events:none;border:1px solid #edf5e509;border-radius:11px}
+  .card.selected{border:1.5px solid var(--accent2);background:linear-gradient(155deg,#3f4131,#222820 74%);box-shadow:0 0 0 3px #ceb77e15,0 14px 32px #0003;transform:translateY(-5px)}
+  .card.selectable{cursor:pointer}
+  .card.selectable:hover{border-color:#a6b3a5}
+  .card.selectable.selected:hover{border-color:var(--accent2)}
+  .cardtop{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto}
+  .number{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.2em}
+  .status{font-size:11px;color:#96a39a;letter-spacing:.08em}
+  .bigtext{font-size:clamp(23px,2.5vw,35px);line-height:1.34;font-weight:600;letter-spacing:-.028em;overflow-wrap:anywhere;margin-top:auto;min-height:2.6em}
+  .en{font-size:clamp(13px,1.28vw,17px);line-height:1.55;color:#b4c1b5;overflow-wrap:anywhere;margin-top:4px;min-height:3.2em}
+  .cardfoot{width:100%;border-top:1px solid #cdd6cc1a;padding-top:15px;color:#87978d;font-size:11px;letter-spacing:.08em;display:flex;justify-content:space-between;margin-top:auto}
+  .card.selected .status,.card.selected .cardfoot{color:var(--accent2)}
+  .card.rolling .bigtext,.card.rolling .en{opacity:.72;filter:blur(.8px)}
+  .centerctrl{display:flex;flex-direction:column;align-items:center;gap:17px;margin-top:38px}
+  .drawbtn{border:0;color:#1e261f;font-size:clamp(18px,2vw,23px);font-weight:750;letter-spacing:.06em;background:linear-gradient(135deg,#dfd1aa,#baa36e);border-radius:14px;min-width:min(100%,290px);padding:20px 34px;box-shadow:0 6px 32px #0004;transition:transform .13s,filter .13s}
+  .drawbtn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .drawbtn:active{transform:translateY(1px)}
+  .drawbtn.stop{background:linear-gradient(135deg,#d4b69b,#b77f6c);color:#251e1b}
+  .drawbtn:disabled{filter:grayscale(.7);opacity:.5;cursor:not-allowed}
+  .note{color:var(--muted);font-size:13px;text-align:center;min-height:20px}
+  .kbd{font-size:11px;border:1px solid #8b97895d;border-radius:5px;padding:2px 6px;margin:0 3px}
+  .picked{text-align:center;color:var(--accent2);font-size:15px;margin-top:14px;min-height:24px}
+  footer{display:flex;justify-content:space-between;gap:15px;align-items:center;border-top:1px solid #56635a50;padding-top:20px;color:#8e9d92;font-size:12px}
+  .count{font-variant-numeric:tabular-nums}
+  .modal{position:fixed;inset:0;background:#020705ce;display:none;align-items:center;justify-content:center;padding:16px;z-index:20;backdrop-filter:blur(8px)}
+  .modal.open{display:flex}
+  .panel{width:min(760px,100%);max-height:min(90svh,920px);overflow:auto;background:#222a25;border:1px solid #77847470;border-radius:20px;padding:clamp(18px,3vw,36px);box-shadow:0 30px 100px #000b}
+  .panelheader{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+  .panel h2{margin:0;font-size:26px}
+  .panel p{font-size:14px;color:#aab9ac;line-height:1.6;margin:10px 0 18px}
+  .editarea{display:block;width:100%;height:min(49svh,430px);background:#121814;color:#dfe6dd;border:1px solid #536356;border-radius:12px;padding:15px 17px;line-height:1.9;resize:vertical;font-size:14px}
+  .actions{display:flex;gap:9px;justify-content:space-between;flex-wrap:wrap;margin-top:15px}
+  .actionright{display:flex;gap:9px;flex-wrap:wrap}
+  .actionbtn{border:1px solid #647367;background:#2a332d;color:#dfe6da;border-radius:9px;padding:10px 15px;font-size:13px}
+  .actionbtn.main{background:#c5ae7f;border-color:#c5ae7f;color:#192019;font-weight:700}
+  .helper{color:#acb8af;min-height:19px;font-size:12px;margin-top:14px}
+  .helper.error{color:var(--danger)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:900px){header{align-items:flex-start}.brandtext{font-size:10px}.brandtitle{font-size:16px}main{padding:35px 0}.cards{gap:10px}.card{padding:17px;min-height:250px}.bigtext{font-size:22px}.en{font-size:12px}.cardfoot{font-size:10px}.sub{margin-bottom:25px}}
+  @media(max-width:650px){.shell{padding:16px}.tools{gap:6px}.smallbtn{padding:9px;font-size:12px}header{padding-bottom:16px}.brandmark{width:34px;height:34px}.brand{gap:8px}.brandtitle{font-size:14px}h1{font-size:40px;margin-top:14px}.cards{grid-template-columns:1fr;gap:11px}.card{min-height:150px;padding:16px 20px;gap:5px}.bigtext{font-size:20px;min-height:0;margin-top:8px}.en{font-size:13px;min-height:0}.cardfoot{padding-top:9px;margin-top:8px}.centerctrl{margin-top:22px}main{padding:30px 0 15px}footer{font-size:10px}.sub{font-size:12px}.status{font-size:10px}}
+  @media(prefers-reduced-motion:reduce){.card,.drawbtn{transition:none}.card.selected{transform:none}}
+
+
+  .toolsub{color:var(--muted);font-size:13px;line-height:1.55}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:-21px 0 28px}
+  .filterlabel{color:#a9b5a8;font-size:12px;margin-right:4px}
+  .filterbtn{border:1px solid #627067a8;background:#1d2620;color:#cbd5c7;padding:9px 15px;border-radius:999px;min-width:75px;font-size:13px}
+  .filterbtn:hover{background:#2b382d}.filterbtn.active{border-color:var(--accent2);background:#554c36;color:#fff0ce;font-weight:700}
+  .filterbtn:disabled{opacity:.35;cursor:not-allowed}
+  .cardtop .rightmeta{display:flex;gap:14px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+  .stars{color:#e0c78a;letter-spacing:1px;font-size:20px;white-space:nowrap;font-weight:700;text-shadow:0 2px 8px #0005}
+  .staroff{color:#728072}.cardtop .stars{font-size:20px}
+  .card.selected .stars{color:#f6dfab}
+  .safety{font-size:11px;color:#a6b3a5;text-align:center;margin:0 0 2px;line-height:1.65}
+  .modeRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .modeRow label{font-size:12px;color:#b8c5b8}
+  .modeselect{border:1px solid #627367;background:#142018;color:#e8ecdf;border-radius:9px;padding:9px;font:inherit;font-size:12px}
+  .actionbtn.muted{background:#242d27;color:#d9e3d7}
+  .actionbtn.danger{border-color:#8a665a;color:#edc4b4}
+  .actionleft{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .markinfo{font-size:13px;line-height:1.65;color:#a9b7a9}
+  .panel{width:min(960px,100%)}
+  .panel .editarea{height:min(48svh,430px);font-size:13px;line-height:1.7;tab-size:2}
+  .panel p{margin-bottom:10px}
+  .notice{color:#f0d4a4!important}
+  #importInput{display:none}
+  @media(max-width:900px){.cardtop{align-items:flex-start}.cardtop .rightmeta{gap:5px;flex-direction:column;align-items:end}.cardtop .stars{font-size:16px}}
+  @media(max-width:650px){.filters{margin:-7px 0 19px}.filterbtn{padding:8px 11px;min-width:0}.cardtop .rightmeta{flex-direction:row;gap:8px}.cardtop .stars{font-size:17px}.panel{padding:15px}.panel .editarea{height:42svh}.panel h2{font-size:22px}footer{flex-wrap:wrap}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand"><div class="brandmark">D.</div><div><div class="brandtext">CLASSROOM / RANDOMIZER</div><div class="brandtitle">DARE · 大冒险抽签 <span style="color:#c3ad82;font-size:12px">2.0</span></div></div></div>
+    <div class="tools"><button class="smallbtn" id="editButton">✎ 题库 · 导入导出</button><button class="smallbtn" id="fullscreenButton">⛶ 全屏展示</button></div>
+  </header>
+  <main>
+    <div class="eyebrow">CHANCE · CHOICE · CHALLENGE</div>
+    <h1>THREE DARES. ONE CHOICE.</h1>
+    <p class="sub">学生喊停，你按停止 · 三张不同的双语任务卡 · 由学生任选一项</p>
+    <div class="filters" aria-label="按星级选择抽签范围">
+      <span class="filterlabel">难度 / 挑战程度</span>
+      <button type="button" class="filterbtn active" data-level="all" aria-pressed="true">全部 ALL</button>
+      <button type="button" class="filterbtn" data-level="1" aria-pressed="false">★ 简单</button>
+      <button type="button" class="filterbtn" data-level="2" aria-pressed="false">★★ 中等</button>
+      <button type="button" class="filterbtn" data-level="3" aria-pressed="false">★★★ 进阶</button>
+    </div>
+    <section class="cards" id="cards" aria-label="随机大冒险选项">
+      <button class="card" id="card0" type="button"><div class="cardtop"><span class="number">OPTION 01</span><div class="rightmeta"><span class="stars">☆☆☆</span><span class="status">READY</span></div></div><div class="bigtext">准备好了吗？</div><div class="en">Ready for the challenge?</div><div class="cardfoot"><span>DARE 01</span><span>待抽取</span></div></button>
+      <button class="card" id="card1" type="button"><div class="cardtop"><span class="number">OPTION 02</span><div class="rightmeta"><span class="stars">☆☆☆</span><span class="status">READY</span></div></div><div class="bigtext">命运正在等待。</div><div class="en">Let fate decide.</div><div class="cardfoot"><span>DARE 02</span><span>待抽取</span></div></button>
+      <button class="card" id="card2" type="button"><div class="cardtop"><span class="number">OPTION 03</span><div class="rightmeta"><span class="stars">☆☆☆</span><span class="status">READY</span></div></div><div class="bigtext">三个选项，选一个！</div><div class="en">Three options. Your call.</div><div class="cardfoot"><span>DARE 03</span><span>待抽取</span></div></button>
+    </section>
+    <div class="centerctrl"><button id="drawButton" class="drawbtn">开始滚动 · START</button><div class="note" id="note">学生喊“停”时点击停止 · 也可按 <span class="kbd">空格</span> 键</div></div>
+    <div class="picked" id="picked" aria-live="polite"></div>
+  </main>
+  <p class="safety">★ 轻松 · ★★ 中等 · ★★★ 需要更多表达、表演或勇气（主观评级） · 不合适时可换卡或重抽</p>
+  <footer><div id="bankCount" class="count">正在载入题库…</div><div>本地运行 · 双语题库 · 支持 TXT / JSON / CSV 导入</div></footer>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="panel">
+    <div class="panelheader"><div><h2 id="editTitle">编辑大冒险题库</h2><p>每行一项：<strong>★★ | 中文任务 | English dare</strong>。可把 ★ 改为 ★★、★★★。在行首加 <strong>⛔</strong> 表示保留但不参与抽签。原有“中文 | English”格式也能导入。</p></div><button class="smallbtn" id="closeModal" aria-label="关闭编辑窗口">✕</button></div>
+    <div class="markinfo">★ 简单、低社交暴露；★★ 需要表演或小挑战；★★★ 更明显的当众表达、即兴创意或动作难度。星级均可按班级情况改动。</div>
+    <label class="sr-only" for="editor">双语任务，每行一条</label>
+    <textarea id="editor" class="editarea" spellcheck="false" aria-label="双语题库编辑区"></textarea>
+    <div class="helper" id="editHelper" aria-live="polite">可以编辑每一行，最后点击保存。</div>
+    <div class="modeRow">
+      <label for="importMode">导入方式</label>
+      <select id="importMode" class="modeselect"><option value="merge">追加合并（自动去重，推荐）</option><option value="replace">替换编辑区全部内容</option></select>
+      <button class="actionbtn" type="button" id="importButton">↑ 导入 TXT / JSON / CSV</button>
+      <input id="importInput" type="file" accept=".txt,.json,.csv,.tsv,text/plain,application/json,text/csv" aria-label="选择题库文件" />
+    </div>
+    <div class="actions"><div class="actionleft"><button class="actionbtn muted" type="button" id="restoreButton">恢复完整内置题库</button><button class="actionbtn" type="button" id="exportTxtButton">↓ 导出 TXT</button><button class="actionbtn" type="button" id="exportJsonButton">↓ 备份 JSON</button></div><div class="actionright"><button class="actionbtn" type="button" id="cancelButton">取消</button><button class="actionbtn main" type="button" id="saveButton">保存并启用</button></div></div>
+  </div>
+</div>
+<script>
+(()=>{
+ 'use strict';
+ const defaultPool = [{"zh":"假装是新闻主播，报道“教室里有一支铅笔失踪了”。","en":"Report the breaking news of a missing pencil.","stars":2,"enabled":true,"origin":"原创 · 1","reason":""},{"zh":"用机器人语气，做 15 秒英文自我介绍。","en":"Introduce yourself like a robot for 15 seconds.","stars":1,"enabled":true,"origin":"原创 · 2","reason":""},{"zh":"把一块橡皮当成奢侈品，做 20 秒英文广告。","en":"Sell an eraser as a luxury product.","stars":2,"enabled":true,"origin":"原创 · 3","reason":""},{"zh":"用英文给一只迟到的企鹅编一个荒唐借口。","en":"Explain why a penguin was late for class.","stars":2,"enabled":true,"origin":"原创 · 4","reason":""},{"zh":"像电影反派一样，读出一句普通英文。","en":"Say an ordinary sentence like a movie villain.","stars":2,"enabled":true,"origin":"原创 · 5","reason":""},{"zh":"用英文设计三个“火星学校”的奇葩校规。","en":"Invent three weird rules for a school on Mars.","stars":3,"enabled":true,"origin":"原创 · 6","reason":""},{"zh":"用英文向你的水杯发表 15 秒获奖感言。","en":"Give an award speech to your water bottle.","stars":2,"enabled":true,"origin":"原创 · 7","reason":""},{"zh":"用英文扮演天气预报员，预测今天教室里的“作业风暴”。","en":"Forecast a homework storm in the classroom.","stars":2,"enabled":true,"origin":"原创 · 8","reason":""},{"zh":"为“隐形雨伞”做 20 秒英文广告。","en":"Advertise an invisible umbrella.","stars":2,"enabled":true,"origin":"原创 · 9","reason":""},{"zh":"像侦探一样，用英文分析“消失的袜子”案件。","en":"Solve the case of the missing sock like a detective.","stars":2,"enabled":true,"origin":"原创 · 10","reason":""},{"zh":"说一句英文，并分别用开心、恐怖、困惑三种语气重复。","en":"Repeat one English sentence in three different moods.","stars":2,"enabled":true,"origin":"原创 · 11","reason":""},{"zh":"用英语描述教室里一样物品，但不准说出它的名字。","en":"Describe a classroom object without naming it.","stars":1,"enabled":true,"origin":"原创 · 12","reason":""},{"zh":"假装在主持颁奖典礼，为“年度最佳铅笔”颁奖。","en":"Present the award for Pencil of the Year.","stars":2,"enabled":true,"origin":"原创 · 13","reason":""},{"zh":"用英文讲一个包含 banana、rocket、homework 的小故事。","en":"Tell a short story with banana, rocket and homework.","stars":2,"enabled":true,"origin":"原创 · 14","reason":""},{"zh":"用英文解释，为什么你的书包可能是外星间谍。","en":"Explain why your schoolbag might be an alien spy.","stars":2,"enabled":true,"origin":"原创 · 15","reason":""},{"zh":"用 20 秒英文给一本课本拍电影预告片。","en":"Create a movie trailer for your textbook.","stars":3,"enabled":true,"origin":"原创 · 16","reason":""},{"zh":"假装自己是导航软件，用英文指导从座位到教室门口的路线。","en":"Give GPS-style directions from your seat to the door.","stars":2,"enabled":true,"origin":"原创 · 17","reason":""},{"zh":"和自己的“未来版本”进行一段 20 秒英文电话对话。","en":"Make a 20-second phone call to your future self.","stars":2,"enabled":true,"origin":"原创 · 18","reason":""},{"zh":"用英文解释，“月球出租车司机”一天的工作。","en":"Describe a day in the life of a taxi driver on the Moon.","stars":2,"enabled":true,"origin":"原创 · 19","reason":""},{"zh":"用英语创造一种新运动，并介绍两条规则。","en":"Invent a sport and explain two rules.","stars":2,"enabled":true,"origin":"原创 · 20","reason":""},{"zh":"用英文给老师起一个善意、搞笑的超级英雄称号，并解释能力。","en":"Give your teacher a friendly superhero name and power.","stars":2,"enabled":true,"origin":"原创 · 21","reason":""},{"zh":"用英文给一支笔做 15 秒严肃的道歉声明。","en":"Make a dramatic apology to a pen.","stars":2,"enabled":true,"origin":"原创 · 22","reason":""},{"zh":"用英文介绍一款完全没用但很贵的发明。","en":"Pitch an expensive but completely useless invention.","stars":3,"enabled":true,"origin":"原创 · 23","reason":""},{"zh":"用英语连续提出三个荒诞但有礼貌的问题。","en":"Ask three ridiculous but polite questions.","stars":2,"enabled":true,"origin":"原创 · 24","reason":""},{"zh":"用英文模拟“外星人第一次喝奶茶”的反应。","en":"Act out an alien tasting bubble tea for the first time.","stars":2,"enabled":true,"origin":"原创 · 25","reason":""},{"zh":"像体育解说员一样，用英文解说“打开一本书”。","en":"Give sports commentary on someone opening a book.","stars":2,"enabled":true,"origin":"原创 · 26","reason":""},{"zh":"用英文为一只懒惰的恐龙写一句求职自我介绍。","en":"Write a job introduction for a lazy dinosaur.","stars":2,"enabled":true,"origin":"原创 · 27","reason":""},{"zh":"说一段不超过 20 秒的英文“周一诗歌”。","en":"Perform a 20-second poem about Mondays.","stars":3,"enabled":true,"origin":"原创 · 28","reason":""},{"zh":"用英文想出三种奇怪的披萨配料，并推销其中一种。","en":"Invent three weird pizza toppings and sell one.","stars":2,"enabled":true,"origin":"原创 · 29","reason":""},{"zh":"用英文扮演客服，向顾客解释“猫把 Wi-Fi 吃掉了”。","en":"As customer support, explain that a cat ate the Wi-Fi.","stars":3,"enabled":true,"origin":"原创 · 30","reason":""},{"zh":"用英文解释，为什么铅笔盒应该当班长。","en":"Argue why a pencil case should be class president.","stars":2,"enabled":true,"origin":"原创 · 31","reason":""},{"zh":"用英文编一个以 “Suddenly, the door started talking…” 开头的故事。","en":"Tell a story starting: Suddenly, the door started talking…","stars":3,"enabled":true,"origin":"原创 · 32","reason":""},{"zh":"用英文模仿博物馆讲解员，介绍一张普通纸巾。","en":"Describe a tissue as if it were a museum treasure.","stars":2,"enabled":true,"origin":"原创 · 33","reason":""},{"zh":"用英文采访一把椅子：问两个问题，并替它回答。","en":"Interview a chair: ask and answer two questions.","stars":3,"enabled":true,"origin":"原创 · 34","reason":""},{"zh":"用英文想出一款“考试神器”，介绍它为什么根本帮不上忙。","en":"Invent a useless exam gadget and explain it.","stars":2,"enabled":true,"origin":"原创 · 35","reason":""},{"zh":"用英文对一位中世纪骑士解释 Wi-Fi 是什么。","en":"Explain Wi-Fi to a medieval knight.","stars":3,"enabled":true,"origin":"原创 · 36","reason":""},{"zh":"假装自己是一颗正在爆开的爆米花。","en":"Act like a piece of popcorn being popped.","stars":1,"enabled":true,"origin":"PDF · #1","reason":""},{"zh":"接下来 30 秒，用你自创的外星人口音说话。","en":"Speak in a made-up alien accent for the next 30 seconds.","stars":2,"enabled":true,"origin":"PDF · #2","reason":"改写原题：避免模仿现实群体的口音"},{"zh":"试试看，你能不能舔到自己的手肘。","en":"Try to lick your elbow.","stars":1,"enabled":true,"origin":"PDF · #3","reason":""},{"zh":"向左边的同学悄悄说一个你编出来的搞笑秘密。","en":"Whisper a silly made-up secret to the person on your left.","stars":1,"enabled":true,"origin":"PDF · #4","reason":"改写原题：只分享虚构内容，不要求透露隐私"},{"zh":"秀出你最拿手的机器人舞步。","en":"Do your best robot dance move.","stars":2,"enabled":true,"origin":"PDF · #5","reason":""},{"zh":"如果穿着舒适，把外套反过来穿 30 秒。","en":"Wear your jacket backward for 30 seconds, if comfortable.","stars":2,"enabled":true,"origin":"PDF · #6","reason":"改写原题：缩短原本整节课的时长"},{"zh":"在 25 秒内倒着背出英文字母表。","en":"Say the alphabet backward in 25 seconds.","stars":3,"enabled":true,"origin":"PDF · #7","reason":""},{"zh":"一边唱歌，一边做 10 次开合跳（也可以选择坐姿手臂版）。","en":"Do 10 jumping jacks while singing a song.","stars":3,"enabled":true,"origin":"PDF · #8","reason":"补充低冲击替代动作"},{"zh":"单脚站立，唱一首童谣；需要时可以扶稳桌椅。","en":"Stand on one leg and sing a nursery rhyme.","stars":3,"enabled":true,"origin":"PDF · #9","reason":"补充支撑建议"},{"zh":"在你愿意的前提下，让同组同学帮你设计一个滑稽发型。","en":"Let the group give you a silly hairstyle, only if you agree.","stars":3,"enabled":true,"origin":"PDF · #11","reason":"改写原题：增加同意前提"},{"zh":"像企鹅一样摇摇摆摆地走过教室。","en":"Walk across the room like a penguin.","stars":2,"enabled":true,"origin":"PDF · #12","reason":""},{"zh":"把鞋子当电话，假装通话 10 秒（不必脱鞋，可做手势）。","en":"Use your shoe as a phone for a 10-second call.","stars":2,"enabled":true,"origin":"PDF · #13","reason":"补充免脱鞋替代动作"},{"zh":"试着用口哨吹出一首大家熟悉的歌。","en":"Try to whistle a popular song perfectly.","stars":2,"enabled":true,"origin":"PDF · #14","reason":""},{"zh":"模仿慢动作跑步，持续 10 秒。","en":"Do slow-motion running for 10 seconds.","stars":2,"enabled":true,"origin":"PDF · #15","reason":""},{"zh":"尝试让一支铅笔在鼻子上保持平衡 20 秒。","en":"Balance a pencil on your nose for 20 seconds.","stars":2,"enabled":true,"origin":"PDF · #16","reason":""},{"zh":"用表情和动作演出全班选出的一个 Emoji。","en":"Act out an emoji picked by the class.","stars":2,"enabled":true,"origin":"PDF · #17","reason":""},{"zh":"接下来三轮把袜子当手套戴（不方便可用纸巾代替）。","en":"Wear socks on your hands for the next 3 rounds.","stars":2,"enabled":true,"origin":"PDF · #18","reason":"补充替代材料"},{"zh":"演出吃到最喜欢的食物，却突然发现难吃得不得了的反应。","en":"Pretend you were eating your favorite food and suddenly didn't like it.","stars":2,"enabled":true,"origin":"PDF · #19","reason":""},{"zh":"假装身处水下，用慢动作走 20 秒。","en":"Walk like you're underwater for 20 seconds.","stars":2,"enabled":true,"origin":"PDF · #20","reason":""},{"zh":"用机器人语气从 1 数到 20。","en":"Count to 20 in a robot voice.","stars":1,"enabled":true,"origin":"PDF · #21","reason":""},{"zh":"接下来一分钟，每次说话前都要鞠一躬。","en":"Bow every time you speak for the next minute.","stars":2,"enabled":true,"origin":"PDF · #22","reason":"改写原题：明确时限"},{"zh":"假装自己正在深深的泥浆里艰难行走。","en":"Pretend you are walking through deep mud.","stars":2,"enabled":true,"origin":"PDF · #23","reason":""},{"zh":"试着同时一只手拍头、另一只手揉肚子。","en":"Tap your head and rub your stomach at the same time.","stars":1,"enabled":true,"origin":"PDF · #24","reason":""},{"zh":"选一首熟悉的歌，用说唱方式表演一小段。","en":"Rap a famous song.","stars":3,"enabled":true,"origin":"PDF · #25","reason":""},{"zh":"给班里的每个人送上一个大拇指。","en":"Give a thumbs-up to everybody.","stars":1,"enabled":true,"origin":"PDF · #26","reason":""},{"zh":"扮演僵尸 30 秒。","en":"Act like a zombie for 30 seconds.","stars":2,"enabled":true,"origin":"PDF · #27","reason":""},{"zh":"顶着一本书，缓慢走一个圈（不稳可改成原地站立）。","en":"Balance a book on your head while walking in a circle.","stars":2,"enabled":true,"origin":"PDF · #28","reason":"补充低风险替代动作"},{"zh":"假装自己是博主，认真地开箱测评一支普通的笔。","en":"Pretend you're an influencer unboxing a pen.","stars":3,"enabled":true,"origin":"PDF · #29","reason":""},{"zh":"在接下来 10 分钟里，找个合适的时机学一次猫叫。","en":"Meow like a cat once in the next 10 minutes.","stars":2,"enabled":true,"origin":"PDF · #30","reason":"改写原题：原版每十分钟一次，降低课堂干扰"},{"zh":"双膝伸直，试试看能不能摸到脚尖；不要勉强。","en":"Try to touch your toes without bending your knees.","stars":1,"enabled":true,"origin":"PDF · #31","reason":"补充避免过度拉伸"},{"zh":"和全班每个人隔空击掌。","en":"Give everyone an air high-five.","stars":1,"enabled":true,"origin":"PDF · #32","reason":"改写原题：避免强制身体接触"},{"zh":"假装自己走在高空钢丝绳上。","en":"Pretend you're walking on a tightrope.","stars":2,"enabled":true,"origin":"PDF · #33","reason":""},{"zh":"如果愿意，用可洗掉的笔在拇指指甲上画个笑脸。","en":"Draw a smiley face on your thumbnail with a washable pen, if you wish.","stars":1,"enabled":true,"origin":"PDF · #34","reason":"补充可洗材料与选择权"},{"zh":"用海盗的语气说话 20 秒。","en":"Talk like a pirate for 20 seconds.","stars":2,"enabled":true,"origin":"PDF · #36","reason":""},{"zh":"把椅子想象成国王或女王的宝座，演出登基的样子。","en":"Pretend your chair is a royal throne.","stars":2,"enabled":true,"origin":"PDF · #37","reason":""},{"zh":"演出一次持续 10 秒的无声尖叫。","en":"Give a 10-second silent scream.","stars":2,"enabled":true,"origin":"PDF · #38","reason":""},{"zh":"一本正经地找一位同学索要签名（对方愿意即可）。","en":"Ask someone for their autograph.","stars":2,"enabled":true,"origin":"PDF · #39","reason":"补充自愿原则"},{"zh":"在接下来 10 分钟里找合适时机学一次狗叫。","en":"Bark like a dog once in the next 10 minutes.","stars":2,"enabled":true,"origin":"PDF · #40","reason":"改写原题：原版每十分钟一次，降低课堂干扰"},{"zh":"假装自己是一只停在墙上的苍蝇。","en":"Pretend you're a fly on the wall.","stars":2,"enabled":true,"origin":"PDF · #41","reason":""},{"zh":"征得右边同学同意后，像镜子一样模仿对方动作。","en":"Mirror the movements of the person to your right, with their permission.","stars":2,"enabled":true,"origin":"PDF · #42","reason":"补充同意前提"},{"zh":"化身摇滚巨星，表演一段空气吉他独奏。","en":"Pretend you're a rock star playing air guitar.","stars":3,"enabled":true,"origin":"PDF · #43","reason":""},{"zh":"心算 59×83，同时其他同学可以做鬼脸逗你笑（不触碰）。","en":"Solve 59 × 83 while everyone tries to make you laugh.","stars":3,"enabled":true,"origin":"PDF · #44","reason":"补充不得触碰"},{"zh":"把尺子当魔法棒，郑重其事地念一段咒语。","en":"Use a ruler as a wand and cast a spell.","stars":2,"enabled":true,"origin":"PDF · #45","reason":""},{"zh":"模仿一位电影角色的说话方式或动作，让大家来猜。","en":"Do an impression of a movie character.","stars":3,"enabled":true,"origin":"PDF · #46","reason":""},{"zh":"把裤脚塞进袜子里，摆个时尚造型（穿着合适时）。","en":"Tuck your pants into your socks.","stars":2,"enabled":true,"origin":"PDF · #47","reason":"补充穿着条件"},{"zh":"演出一个婴儿第一次尝到柠檬的表情。","en":"Act like a baby who just tasted a lemon.","stars":2,"enabled":true,"origin":"PDF · #48","reason":""},{"zh":"用真诚的话夸奖全班每一位同学。","en":"Give a sincere compliment to everybody.","stars":2,"enabled":true,"origin":"PDF · #49","reason":""},{"zh":"假装跟自己的影子握手。","en":"Shake hands with your own shadow.","stars":2,"enabled":true,"origin":"PDF · #50","reason":""},{"zh":"像火烈鸟一样单脚站立；需要时可以扶稳桌椅。","en":"Stand on one leg like a flamingo.","stars":1,"enabled":true,"origin":"PDF · #51","reason":"补充支撑建议"},{"zh":"用歌剧唱腔唱一段《生日快乐》。","en":"Sing Happy Birthday in an opera voice.","stars":3,"enabled":true,"origin":"PDF · #52","reason":""},{"zh":"模仿螃蟹走到教室门口；不方便可站立模仿。","en":"Do a crab walk to the classroom door (or mime it standing).","stars":3,"enabled":true,"origin":"PDF · #53","reason":"补充无需蹲爬的替代动作"},{"zh":"把铅笔横放在人中位置，假装留了 30 秒的小胡子。","en":"Use a pencil as a mustache for 30 seconds.","stars":1,"enabled":true,"origin":"PDF · #56","reason":""},{"zh":"试试看，你能不能用舌头碰到鼻尖。","en":"Try to touch your nose with your tongue.","stars":1,"enabled":true,"origin":"PDF · #57","reason":""},{"zh":"尽量不动嘴唇，说话 30 秒。","en":"Talk without moving your lips for 30 seconds.","stars":2,"enabled":true,"origin":"PDF · #61","reason":""},{"zh":"转五圈后尝试走直线。","en":"Spin 5 times and try to walk in a straight line.","stars":3,"enabled":false,"origin":"PDF · #62","reason":"转圈后行走可能造成眩晕和跌倒；默认禁用"},{"zh":"扮演暴风雨中的天气记者，进行现场连线。","en":"Pretend you're a weather reporter in a storm.","stars":3,"enabled":true,"origin":"PDF · #63","reason":""},{"zh":"唱一句你熟悉的迪士尼歌曲。","en":"Sing a line from a Disney song.","stars":2,"enabled":true,"origin":"PDF · #65","reason":""},{"zh":"尝试同时抛接三个揉成团的纸球。","en":"Try to juggle three crumpled pieces of paper.","stars":3,"enabled":true,"origin":"PDF · #69","reason":""},{"zh":"征得一位同学同意后，把 TA 当成大明星采访或接待。","en":"Treat a classmate like they're a famous celebrity, if they agree.","stars":3,"enabled":true,"origin":"PDF · #70","reason":"补充同意前提"},{"zh":"用不常写字的那只手写自己的名字。","en":"Write your name with your non-dominant hand.","stars":1,"enabled":true,"origin":"PDF · #71","reason":""},{"zh":"接下来 10 分钟里，找个合适的时机突然为全班加油一次。","en":"Cheer once at an appropriate moment in the next 10 minutes.","stars":2,"enabled":true,"origin":"PDF · #75","reason":"改写原题：限定一次，避免干扰"},{"zh":"演出一只拼命追逐激光点的小猫（无需真实激光笔）。","en":"Act like a cat trying to catch a laser pointer.","stars":2,"enabled":true,"origin":"PDF · #76","reason":"补充无需激光笔"},{"zh":"把两支不同颜色的笔别在耳朵后面，保持 10 秒。","en":"Wear two different-colored pens behind your ears for 10 seconds.","stars":1,"enabled":true,"origin":"PDF · #77","reason":"改写原题：增加时限"},{"zh":"恰好用 10 个英文单词总结这节课。","en":"Summarize the lesson in exactly 10 words.","stars":2,"enabled":true,"origin":"PDF · #78","reason":""},{"zh":"假装嘴里塞满玻璃弹珠，含含糊糊地说话（不要真的含东西）。","en":"Talk like you have a mouth full of marbles.","stars":2,"enabled":true,"origin":"PDF · #81","reason":"补充不要含实物"},{"zh":"演出你刚获得奥运金牌时的激动获奖感言。","en":"Pretend you just won an Olympic gold medal.","stars":3,"enabled":true,"origin":"PDF · #86","reason":""},{"zh":"演出自己踩进强力胶陷阱、怎么也拔不出脚的样子。","en":"Act like you're stuck in a glue trap.","stars":2,"enabled":true,"origin":"PDF · #88","reason":""},{"zh":"假装第一次见到智能手机，研究它到底怎么用。","en":"Pretend you're using a smartphone for the very first time.","stars":2,"enabled":true,"origin":"PDF · #90","reason":"改写原题：避免以老年人身份作为笑点"},{"zh":"逼真地模仿一种动物的叫声，让全班猜是什么动物。","en":"Make a realistic animal noise for the class to guess.","stars":2,"enabled":true,"origin":"PDF · #95","reason":""},{"zh":"像雕像一样一动不动，坚持 30 秒。","en":"Pretend to be a statue for 30 seconds.","stars":1,"enabled":true,"origin":"PDF · #96","reason":""},{"zh":"扮演一只到处找坚果的小松鼠。","en":"Act like a squirrel looking for a nut.","stars":2,"enabled":true,"origin":"PDF · #101","reason":""},{"zh":"把毛衣当作超级英雄斗篷，摆一个英雄登场姿势。","en":"Use a sweater as a superhero cape.","stars":2,"enabled":true,"origin":"PDF · #103","reason":""},{"zh":"模仿蛇的动作或声音。","en":"Do an impression of a snake.","stars":1,"enabled":true,"origin":"PDF · #104","reason":""},{"zh":"不用双手，演出“正在刷牙”的动作。","en":"Act out brushing your teeth with no hands.","stars":2,"enabled":true,"origin":"PDF · #105","reason":""},{"zh":"用恐怖电影旁白的语气读一小段课本文字。","en":"Read a textbook page in a scary-movie voice.","stars":3,"enabled":true,"origin":"PDF · #106","reason":"改写原题：缩小篇幅，便于课堂使用"},{"zh":"做出你能想到的最滑稽的一张鬼脸。","en":"Make the silliest face you possibly can.","stars":2,"enabled":true,"origin":"PDF · #111","reason":""},{"zh":"下次老师说“Okay”时，轻轻敲一下桌面。","en":"Tap your desk once the next time the teacher says \"Okay.\"","stars":2,"enabled":true,"origin":"PDF · #112","reason":"改写原题：限定一次、轻敲"},{"zh":"假装自己是举重选手，正在举起 500 磅的重量（无实物）。","en":"Pretend you're a weightlifter lifting 500 pounds.","stars":2,"enabled":true,"origin":"PDF · #113","reason":"补充无实物"},{"zh":"像捧着价值一百万美元的钻石一样，小心翼翼地捧着一支笔。","en":"Hold a pen like it's a one-million-dollar diamond.","stars":2,"enabled":true,"origin":"PDF · #119","reason":""},{"zh":"扮演一位藏在灌木丛里的忍者。","en":"Act like a ninja hiding in bushes.","stars":3,"enabled":true,"origin":"PDF · #120","reason":""},{"zh":"如果有眼镜，把它倒拿在手里，假装是外星科技（不要倒戴影响视线）。","en":"Hold your glasses upside down and pretend they're alien technology (if you have glasses).","stars":2,"enabled":true,"origin":"PDF · #122","reason":"改写原题：不倒戴眼镜，保护视线"},{"zh":"接下来 10 分钟里，选合适时机拍一次手。","en":"Clap your hands once at an appropriate moment in the next 10 minutes.","stars":2,"enabled":true,"origin":"PDF · #123","reason":"改写原题：限定一次，避免干扰"},{"zh":"模仿一串突然“砰”地炸开的鞭炮。","en":"Pretend you're a firecracker going \"Pop!\"","stars":2,"enabled":true,"origin":"PDF · #129","reason":""},{"zh":"屏住呼吸、鼓起脸颊 20 秒。","en":"Hold your breath and puff your cheeks for 20 seconds.","stars":3,"enabled":false,"origin":"PDF · #130","reason":"憋气类挑战可能导致不适；默认禁用"},{"zh":"尝试让一支笔在耳朵上保持平衡 1 分钟，不舒服就停止。","en":"Balance a pen on your ear for one minute (stop if uncomfortable).","stars":2,"enabled":true,"origin":"PDF · #145","reason":"补充舒适度条件"},{"zh":"试试看能不能让一张纸稳稳放在头顶。","en":"Try to balance a sheet of paper on your head.","stars":1,"enabled":true,"origin":"PDF · #147","reason":""},{"zh":"演出自己开车驶入自动洗车房，车子被水柱和刷子包围的全过程。","en":"Pretend you're driving through a car wash.","stars":3,"enabled":true,"origin":"PDF · #148","reason":""}];
+ const KEY='classroom_dares_pool_v2';
+ const LEGACY='classroom_dare_pool_v1';
+ const el=id=>document.getElementById(id);
+ const cardEls=[el('card0'),el('card1'),el('card2')];
+ const button=el('drawButton'), note=el('note'), picked=el('picked'), modal=el('modal'), editor=el('editor'), helper=el('editHelper');
+ const state={pool:defaultPool.map(x=>({...x})),level:'all',phase:'ready',interval:null,timeouts:[],lastIndices:[],results:[],locked:[false,false,false],selected:-1,stored:false};
+ const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!?。！？，,]+$/,'');
+ const keyOf=x=>norm(x.en)||norm(x.zh);
+ const safeText=x=>String(x===null||x===undefined?'':x).trim();
+ function stars(n){return '★'.repeat(Math.max(1,Math.min(3,Number(n)||2)))+'☆'.repeat(3-Math.max(1,Math.min(3,Number(n)||2)))}
+ function normRecord(v){
+   if(typeof v==='string')return {zh:/[\u3400-\u9fff]/.test(v)?v:'',en:/[\u3400-\u9fff]/.test(v)?'':v,stars:2,enabled:true,origin:'导入',reason:''};
+   if(!v||typeof v!=='object')return null;
+   const r={zh:safeText(v.zh??v.chinese??v.cn),en:safeText(v.en??v.english),stars:Math.max(1,Math.min(3,Number(v.stars??v.level??2)||2)),enabled:v.enabled!==false && !['no','false','0'].includes(String(v.enabled).toLowerCase()),origin:safeText(v.origin||'导入'),reason:safeText(v.reason)};
+   return (r.zh||r.en)?r:null;
+ }
+ function unique(items){const seen=new Set();return items.map(normRecord).filter(x=>{if(!x)return false;const k=keyOf(x);if(!k||seen.has(k))return false;seen.add(k);return true})}
+ const originalMap=new Map(defaultPool.map(x=>[keyOf(x),x]));
+ function inherit(items,base){const map=new Map([...defaultPool,...base].map(x=>[keyOf(x),x]));return items.map(x=>{const prev=map.get(keyOf(x));if(!prev)return x;return {...prev,...x,origin:(x.origin&&x.origin!=='导入')?x.origin:prev.origin,reason:x.reason||prev.reason}})}
+ function parseText(raw){
+   return unique(String(raw).replace(/^\uFEFF/,'').split(/\r?\n/).map(line=>{
+     line=line.trim();if(!line||line.startsWith('# '))return null;
+     const parts=line.split('|').map(x=>x.trim());let grade=2,enabled=true,zh='',en='';
+     const h=parts[0]||'';
+     const marker=h.match(/^(⛔\s*)?([123]|★{1,3}☆{0,2})$/);
+     if(marker&&parts.length>=2){enabled=!marker[1];grade=/^[123]$/.test(marker[2])?Number(marker[2]):(marker[2].match(/★/g)||[]).length;zh=parts[1]||'';en=parts.slice(2).join(' | ').trim()}
+     else if(parts.length>=2){zh=parts[0];en=parts.slice(1).join(' | ').trim()}
+     else{if(/[\u3400-\u9fff]/.test(line))zh=line;else en=line}
+     return {zh,en,stars:grade,enabled,origin:'导入',reason:''};
+   }))
+ }
+ function serialize(items){return items.map(x=>`${x.enabled?'':'⛔ '}${stars(x.stars).slice(0,x.stars)} | ${x.zh} | ${x.en}`).join('\n')}
+ function parseCSV(raw,sep=','){
+   const rows=[];let row=[],cur='',quoted=false;raw=String(raw).replace(/^\uFEFF/,'');
+   for(let i=0;i<raw.length;i++){
+     const c=raw[i];if(c==='"'){if(quoted&&raw[i+1]==='"'){cur+='"';i++}else quoted=!quoted}
+     else if(c===sep&&!quoted){row.push(cur);cur=''}
+     else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&raw[i+1]==='\n')i++;row.push(cur);if(row.some(x=>x.trim()))rows.push(row);row=[];cur=''}
+     else cur+=c;
+   }
+   row.push(cur);if(row.some(x=>x.trim()))rows.push(row);
+   if(!rows.length)return [];
+   const lower=rows[0].map(x=>x.toLowerCase().trim());
+   const isHeader=lower.some(x=>['stars','star','level','difficulty','zh','chinese','cn','en','english','enabled','origin'].includes(x));
+   let idx=(name,fallback)=>{for(const a of name){const found=lower.indexOf(a);if(found>=0)return found}return fallback};
+   const si=idx(['stars','star','level','difficulty'],0),zi=idx(['zh','chinese','cn'],1),ei=idx(['en','english'],2),ai=idx(['enabled'],3),oi=idx(['origin'],4),ri=idx(['reason'],5);
+   return unique(rows.slice(isHeader?1:0).map(c=>{
+      const three=c.length>=3;const zh=safeText(c[isHeader?zi:(three?1:0)]),en=safeText(c[isHeader?ei:(three?2:1)]);
+      const rawStar=safeText(c[isHeader?si:0]);const value=/^[123]$/.test(rawStar)?Number(rawStar):(rawStar.match(/★/g)||[]).length||2;
+      const flag=isHeader?safeText(c[ai]).toLowerCase():'';
+      return {zh,en,stars:three?value:2,enabled:!['no','false','0','disabled'].includes(flag),origin:isHeader?safeText(c[oi]||'导入'):'导入',reason:isHeader?safeText(c[ri]):''};
+   }))
+ }
+ function parseJSON(raw){const obj=JSON.parse(raw);return unique(Array.isArray(obj)?obj:Array.isArray(obj.items)?obj.items:[])}
+ function load(){
+   try{
+     const data=localStorage.getItem(KEY);
+     if(data){const arr=parseJSON(data);if(arr.length>=3){state.pool=inherit(arr,defaultPool);state.stored=true;return}}
+     const legacy=localStorage.getItem(LEGACY);
+     if(legacy){const previous=inherit(parseText(legacy),defaultPool);if(previous.length>=3){
+       const pdf=defaultPool.filter(x=>x.origin.startsWith('PDF ·'));
+       state.pool=unique([...previous,...pdf]); state.stored=true;
+       try{localStorage.setItem(KEY,JSON.stringify({format:'classroom-dares',version:2,items:state.pool}))}catch(_e){}
+     }}
+   }catch(_e){}
+ }
+ function saveState(){try{localStorage.setItem(KEY,JSON.stringify({format:'classroom-dares',version:2,items:state.pool}));state.stored=true;return true}catch(_e){state.stored=false;return false}}
+ function eligible(){return state.pool.map((item,i)=>({item,i})).filter(o=>o.item.enabled&&(state.level==='all'||o.item.stars===Number(state.level)))}
+ function sample(n,exclude=[]){let arr=eligible().map(o=>o.i);if(arr.length<n)return [];let available=arr.filter(i=>!exclude.includes(i));if(available.length<n)available=arr;for(let i=0;i<n;i++){const j=i+Math.floor(Math.random()*(available.length-i));[available[i],available[j]]=[available[j],available[i]]}return available.slice(0,n)}
+ function setCard(i,item,status,foot,rolling=false){
+   const card=cardEls[i];card.classList.toggle('rolling',rolling);
+   card.querySelector('.bigtext').textContent=item.zh||item.en;
+   card.querySelector('.en').textContent=item.zh?item.en:'';
+   card.querySelector('.stars').textContent=item.stars?stars(item.stars):'☆☆☆';
+   card.querySelector('.status').textContent=status;
+   card.querySelector('.cardfoot span:first-child').textContent=item.origin||`DARE ${String(i+1).padStart(2,'0')}`;
+   card.querySelector('.cardfoot span:last-child').textContent=foot;
+   card.setAttribute('aria-label',`选项 ${i+1}，${item.stars||''}星：${item.zh||item.en}`);
+ }
+ function renderCount(){const active=state.pool.filter(x=>x.enabled).length;el('bankCount').textContent=`当前题库 ${state.pool.length} 项 · ${active} 项参与抽签 · ${state.pool.length-active} 项已禁用`;document.querySelectorAll('[data-level]').forEach(b=>{const level=b.dataset.level;const count=state.pool.filter(x=>x.enabled&&(level==='all'||x.stars===Number(level))).length;b.disabled=count<3;b.title=`可抽取 ${count} 条`;b.classList.toggle('active',level===state.level);b.setAttribute('aria-pressed',String(level===state.level))})}
+ function setPhase(phase){state.phase=phase;if(phase==='ready'){button.classList.remove('stop');button.textContent='开始滚动 · START';button.disabled=false;note.innerHTML='学生喊“停”时点击停止 · 也可按 <span class="kbd">空格</span> 键'}if(phase==='rolling'){button.classList.add('stop');button.textContent='停！· STOP';button.disabled=false;note.textContent='任务正在滚动… 等学生喊停'}if(phase==='revealing'){button.classList.remove('stop');button.textContent='揭晓中…';button.disabled=true;note.textContent='正在依次揭晓三个不同的大冒险'}if(phase==='chosen'){button.classList.remove('stop');button.textContent='再抽一次 · RESTART';button.disabled=false;note.textContent='点击一张卡片完成三选一 · 或再抽一次'}}
+ function clearTimers(){if(state.interval!==null){clearInterval(state.interval);state.interval=null}state.timeouts.forEach(t=>clearTimeout(t));state.timeouts=[]}
+ function tick(){sample(3).forEach((index,i)=>{if(!state.locked[i])setCard(i,state.pool[index],'ROLLING','随机滚动中',true)})}
+ function start(){if(state.phase==='revealing')return;if(eligible().length<3){note.textContent='当前级别不足 3 项，请改选“全部”或增补题库。';return}clearTimers();state.locked=[false,false,false];state.selected=-1;state.results=[];cardEls.forEach(c=>{c.classList.remove('selected','selectable');c.setAttribute('aria-pressed','false')});picked.textContent='';setPhase('rolling');tick();state.interval=setInterval(tick,100)}
+ function stop(){if(state.phase!=='rolling')return;const selection=sample(3,state.lastIndices);if(selection.length<3){clearTimers();setPhase('ready');return}state.results=selection;state.lastIndices=selection.slice();clearInterval(state.interval);state.interval=null;setPhase('revealing');selection.forEach((idx,i)=>{state.timeouts.push(setTimeout(()=>{state.locked[i]=true;setCard(i,state.pool[idx],'REVEALED','可选项',false);if(i===2){clearTimers();cardEls.forEach(c=>c.classList.add('selectable'));setPhase('chosen');picked.textContent='三个选择已揭晓：选择其中一张卡片吧！'}},190+i*280))})}
+ function choose(i){if(state.phase!=='chosen')return;state.selected=i;cardEls.forEach((c,j)=>{c.classList.toggle('selected',i===j);c.setAttribute('aria-pressed',String(i===j));c.querySelector('.status').textContent=i===j?'SELECTED':'REVEALED';c.querySelector('.cardfoot span:last-child').textContent=i===j?'已选择':'可选项'});picked.textContent=`已选 OPTION ${String(i+1).padStart(2,'0')} · ${stars(state.pool[state.results[i]].stars)} · 完成挑战！`}
+ function resetCards(){clearTimers();state.lastIndices=[];state.results=[];state.selected=-1;state.locked=[false,false,false];cardEls.forEach((c,i)=>{c.classList.remove('selected','selectable','rolling');c.setAttribute('aria-pressed','false');setCard(i,{zh:['准备好了吗？','命运正在等待。','三个选项，选一个！'][i],en:['Ready for the challenge?','Let fate decide.','Three options. Your call.'][i],origin:'DARE 0'+(i+1)},'READY','待抽取')});picked.textContent='';setPhase('ready')}
+ button.addEventListener('click',()=>state.phase==='rolling'?stop():start());
+ cardEls.forEach((c,i)=>c.addEventListener('click',()=>choose(i)));
+ document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;state.level=b.dataset.level;renderCount();resetCards()}));
+ document.addEventListener('keydown',e=>{if(e.key!==' '&&e.code!=='Space')return;if(modal.classList.contains('open'))return;const a=document.activeElement;if(a&&(['TEXTAREA','INPUT','SELECT'].includes(a.tagName)||(a.tagName==='BUTTON'&&a!==button)))return;e.preventDefault();if(state.phase==='rolling')stop();else if(['ready','chosen'].includes(state.phase))start()});
+ function reportEditor(prefix=''){const items=parseText(editor.value);const enabled=items.filter(x=>x.enabled).length;helper.classList.toggle('error',items.length<3||enabled<3);helper.textContent=prefix||`编辑区 ${items.length} 项，其中 ${enabled} 项启用、${items.length-enabled} 项禁用；保存后生效。`}
+ function openEditor(){if(state.phase==='rolling')stop();editor.value=serialize(state.pool);reportEditor();modal.classList.add('open');editor.focus()}
+ function closeEditor(){modal.classList.remove('open');el('editButton').focus()}
+ el('editButton').addEventListener('click',openEditor);el('closeModal').addEventListener('click',closeEditor);el('cancelButton').addEventListener('click',closeEditor);modal.addEventListener('click',e=>{if(e.target===modal)closeEditor()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeEditor()});editor.addEventListener('input',()=>reportEditor());
+ el('restoreButton').addEventListener('click',()=>{editor.value=serialize(defaultPool);reportEditor(`已载入默认 ${defaultPool.length} 项（含双语与星级）；只有点击保存才会覆盖当前题库。`)});
+ el('saveButton').addEventListener('click',()=>{let pool=inherit(parseText(editor.value),state.pool);if(pool.length<3||pool.filter(x=>x.enabled).length<3){helper.classList.add('error');helper.textContent='至少保留 3 个有效且已启用的任务。';return}state.pool=pool;if(eligible().length<3)state.level='all';const persisted=saveState();renderCount();resetCards();closeEditor();if(!persisted)picked.textContent='题库已在本页生效，但浏览器未允许本地保存；请导出 JSON 做备份。';else picked.textContent='双语题库已更新并保存。'});
+ function download(content,mime,name){const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+ el('exportTxtButton').addEventListener('click',()=>{download(editor.value,'text/plain;charset=utf-8','Classroom_Dares_双语_星级.txt');reportEditor('已导出编辑区 TXT。提醒：编辑区变更仍需点击“保存并启用”才生效。')});
+ el('exportJsonButton').addEventListener('click',()=>{const items=inherit(parseText(editor.value),state.pool);download(JSON.stringify({format:'classroom-dares',version:2,items},null,2),'application/json;charset=utf-8','Classroom_Dares_完整备份.json');reportEditor('已导出含双语、星级、禁用状态和来源信息的 JSON。')});
+ el('importButton').addEventListener('click',()=>el('importInput').click());
+ el('importInput').addEventListener('change',async e=>{
+   const file=e.target.files&&e.target.files[0];if(!file)return;
+   try{
+     const raw=await file.text(),lower=file.name.toLowerCase();let incoming;
+     if(lower.endsWith('.json')||raw.trimStart().startsWith('{')||raw.trimStart().startsWith('['))incoming=parseJSON(raw);
+     else if(lower.endsWith('.csv'))incoming=parseCSV(raw,',');
+     else if(lower.endsWith('.tsv'))incoming=parseCSV(raw,'\t');
+     else incoming=parseText(raw);
+     if(!incoming.length)throw new Error('文件没有识别到可用任务，检查格式后重试。');
+     const before=parseText(editor.value);const replace=el('importMode').value==='replace';const combined=unique(replace?incoming:[...before,...incoming]);
+     const importedWithMeta=inherit(combined,replace?defaultPool:[...state.pool,...incoming]);
+     editor.value=serialize(importedWithMeta);
+     const added=replace?combined.length:combined.length-before.length;
+     reportEditor(`${file.name} 读取 ${incoming.length} 项；${replace?'已替换编辑区':'新增 '+added+' 项（去重 '+(incoming.length-added)+' 项）'}。检查后点击“保存并启用”。`);
+     editor.focus();
+   }catch(err){helper.classList.add('error');helper.textContent=`导入失败：${err.message||'请检查文件'}`}
+   finally{el('importInput').value=''}
+ });
+ el('fullscreenButton').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else note.textContent='此浏览器不支持网页全屏，请使用浏览器自身的全屏功能。'}catch(_e){note.textContent='无法进入网页全屏，可使用浏览器自身的全屏功能。'}});
+ document.addEventListener('fullscreenchange',()=>{el('fullscreenButton').textContent=document.fullscreenElement?'⛶ 退出全屏':'⛶ 全屏展示'});
+ load();renderCount();resetCards();
+})();
+</script>
+</body>
+</html>

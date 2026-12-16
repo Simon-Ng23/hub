@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Practice Design Framework · 充分练习设计</title>
+<style>
+:root{color-scheme:light;--navy:#132c3f;--green:#09685e;--muted:#48606b;--line:#d7e3df;--paper:#f4f7f3;--white:#fff;--mint:#e2f2ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--navy);font:1rem/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{touch-action:manipulation}
+button{font:inherit;cursor:pointer}
+a{color:var(--green);text-underline-offset:.22em}
+:focus-visible{outline:3px solid #26776a;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{width:min(1280px,100% - 64px);margin-inline:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:8px}
+.brand{font-weight:750;text-decoration:none;color:var(--navy);display:inline-flex;align-items:center;gap:10px}
+.mark{display:grid;place-items:center;width:30px;height:30px;background:var(--green);color:white;border-radius:8px;font-size:14px}
+.actions,.tools{display:flex;flex-wrap:wrap;gap:8px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--navy);text-decoration:none;font-weight:650}
+.button:hover,.button[aria-pressed=true]{background:var(--mint);border-color:#82b7a9}
+.button.primary{background:var(--green);border-color:var(--green);color:white}
+.hero{display:grid;grid-template-columns:1fr minmax(270px,.42fr);gap:36px;align-items:center;background:var(--navy);color:white;margin-block:24px 28px;padding:clamp(24px,4vw,52px);border-radius:18px}
+.hero h1{font-size:clamp(2rem,4.2vw,3.85rem);letter-spacing:-.052em;line-height:1.05;margin:10px 0 18px;max-width:13ch}
+.hero p{margin:0;color:#d1e6e2}
+.hero .tag{font-size:.86rem;letter-spacing:.07em;color:#a7dfce;font-weight:700}
+.hero .zh{font-size:clamp(1rem,2vw,1.35rem);font-weight:620}
+.hero nav{border-left:1px solid #547077;padding-left:24px;display:grid;gap:12px}
+.hero a{color:white;text-decoration:none;display:flex;justify-content:space-between;gap:12px;padding:9px 12px;background:#244455;border:1px solid #547077;border-radius:8px}
+.hero a:hover{background:#315767}
+main{padding-bottom:32px}
+h2,h3,h4,p{margin:0 0 .55em}
+h2{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.35;letter-spacing:-.025em}
+h3{font-size:1.27rem;line-height:1.45}
+h4{font-size:1.04rem}
+small,.muted{color:var(--muted)}
+.kicker{display:block;color:var(--green);font-weight:750;font-size:.79rem;letter-spacing:.09em;margin-bottom:5px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section-head h2,.section-head p{margin-bottom:0}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.node{position:relative;min-height:112px;border:1px solid var(--line);border-radius:10px;text-align:left;background:white;color:var(--navy);padding:10px;line-height:1.4}
+.node b,.node small,.node span{display:block}
+.node span{color:var(--green);font-weight:750;font-size:.79rem;margin-bottom:5px}
+.node small{font-size:.75rem;margin-top:4px}
+.node:hover,.node[aria-selected=true]{background:var(--mint);border-color:#73ac9d}
+.node[aria-selected=true]{box-shadow:inset 0 -3px var(--green)}
+.board,.section{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px)}
+.section{margin-top:20px;scroll-margin-top:12px}
+.board{min-height:20rem}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.note{background:var(--mint);border-radius:10px;padding:14px 16px}
+.note p:last-child,.tile p:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{padding:13px 15px;border:1px solid var(--line);border-radius:9px;background:#fafcfb}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.strip span:not(.arrow){background:var(--mint);padding:4px 10px;border-radius:6px;font-weight:650}
+.arrow{color:var(--green)}
+ul,ol{margin:0 0 12px;padding-inline-start:1.45em}
+li+li{margin-top:5px}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.choice{min-height:44px;text-align:left;font-weight:650}
+.choice[aria-selected=true]{background:var(--green);color:white;border-color:var(--green)}
+.choice small{display:block;font-weight:500;font-size:.75rem;color:inherit}
+.detail{padding:16px;border:1px solid var(--line);border-radius:10px;background:#f8fbf9}
+.detail dl{display:grid;grid-template-columns:6.7em 1fr;gap:8px 12px;margin:0}
+dt{color:var(--green);font-weight:700}
+dd{margin:0}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:720;min-height:44px;padding:8px 0}
+details p,details ul{margin-left:4px}
+blockquote{margin:10px 0 16px;padding:12px 16px;border-left:4px solid #80b8ac;background:#f0f7f4}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);font-size:.88rem}
+.presenter{display:none}
+body.present .hero,body.present .section,body.present footer,body.present .overview-head{display:none}
+body.present .presenter{display:flex;margin:12px 0;align-items:center;gap:8px;flex-wrap:wrap}
+body.present .presenter output{margin-right:auto;font-weight:700}
+body.present .board{font-size:clamp(1.08rem,1.75vw,1.45rem);min-height:65vh}
+body.present main{padding-bottom:16px}
+body.present[data-slide="cycle"] #cycle,body.present[data-slide="dimensions"] #dimensions,body.present[data-slide="example"] #example,body.present[data-slide="references"] #references{display:block;font-size:clamp(1.08rem,1.75vw,1.45rem)}
+body.present[data-slide]:not([data-slide="stage"]) #overview{display:none}
+.refs li{overflow-wrap:anywhere}
+@media(max-width:950px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){.wrap{width:calc(100% - 28px)}.hero{grid-template-columns:1fr;gap:18px;margin-top:14px}.hero nav{border-left:0;padding:0}.split,.grid{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.node{min-height:90px}.detail dl{grid-template-columns:1fr;gap:2px}.detail dd+dt{margin-top:8px}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap bar">
+<a class="brand" href="#overview"><span class="mark" aria-hidden="true">↗</span>充分练习设计</a>
+<div class="actions"><button class="button" id="overview-button">返回总览</button><button class="button primary" id="present" aria-pressed="false">演示模式</button><button class="button" id="fullscreen" aria-pressed="false">全屏</button></div>
+</div></header>
+<main class="wrap">
+<div class="hero">
+<div><p class="tag">A Practical Guide for Teachers</p><h1>Practice Design Framework</h1><p class="zh">充分练习设计——从教学目标到有效练习</p></div>
+<nav aria-label="快速导航"><a href="#cycle">Teaching Cycle <span aria-hidden="true">↘</span></a><a href="#dimensions">六项练习质量维度 <span aria-hidden="true">↘</span></a><a href="#example">IELTS 完整教学案例 <span aria-hidden="true">↘</span></a></nav>
+</div>
+<div class="presenter"><output id="slide-count" aria-live="polite"></output><button class="button" id="prev-slide">上一页</button><button class="button primary" id="next-slide">下一页</button></div>
+<section id="overview" aria-labelledby="overview-title">
+<div class="section-head overview-head"><div><span class="kicker">OVERVIEW</span><h2 id="overview-title">七阶段练习设计</h2></div><p class="muted">选择阶段，查看设计问题与课堂做法。</p></div>
+<div class="flow" id="stage-tabs" aria-label="设计阶段"></div>
+<div class="board" id="stage-panels"></div>
+</section>
+<section class="section" id="cycle" aria-labelledby="cycle-title">
+<span class="kicker">TEACHING CYCLE</span><h2 id="cycle-title">把练习放回教学闭环</h2>
+<div class="strip" aria-label="教学闭环"><span>A1 明确目标</span><b class="arrow" aria-hidden="true">→</b><span>T1 诊断起点</span><b class="arrow" aria-hidden="true">→</b><span>Intervene 输入讲解与练习</span><b class="arrow" aria-hidden="true">→</b><span>T2 检查达标</span><b class="arrow" aria-hidden="true">→</b><span>T 迁移应用</span><b class="arrow" aria-hidden="true">→</b><span>A2 下一目标</span></div>
+<p>七阶段框架把 Intervene 的练习设计与执行展开，并连接闭环中的其他环节。</p>
+<div class="grid">
+<div class="tile"><b>A1 / T1</b><p>阶段 1–2 明确目标与成功标准，阶段 3 取得起点证据。</p></div>
+<div class="tile"><b>Intervene</b><p>阶段 4–6 分析知识、安排练习梯度并根据反馈调整输入与练习。</p></div>
+<div class="tile"><b>T2 / T</b><p>阶段 7 用 T2 验证达标，并安排延迟复测。T2 未达标则返回 Intervene 调整并再次检测，达标后进入 T 验证迁移。</p></div>
+<div class="tile"><b>A2</b><p>根据保持与迁移证据，明确下一次学习的目标。</p></div>
+</div>
+</section>
+<section class="section" id="dimensions" aria-labelledby="dimensions-title">
+<span class="kicker">PRACTICE DIMENSIONS</span><h2 id="dimensions-title">六项练习质量维度</h2>
+<p>根据教学目标选用维度。迁移是独立的应用检验，放在阶段 7。</p>
+<div class="choices" id="dimension-tabs" aria-label="练习质量维度"></div><div id="dimension-panels"></div>
+</section>
+<section class="section" id="example" aria-labelledby="example-title">
+<span class="kicker">WORKED EXAMPLE · IELTS SPEAKING PART 2</span>
+<h2 id="example-title">Describe a person who has influenced you.</h2>
+<p class="muted">以下是课堂设计示范。表现门槛、支架和复测间隔由教师根据学生表现校准。</p>
+<details open><summary>阶段 1–2　目标与成功标准</summary>
+<p><b>A1 目标</b>　给学生 1 分钟准备，随后独立完成一段约 90–120 秒的口语描述，让听者理解人物的特征、相关经历及对自己的具体影响。</p>
+<p><b>达标证据</b>　用一段独立录音判断三项标准，三项均满足才算本课达标。</p>
+<ul><li>内容包含人物特征、相关经历和对自己的影响，听者能说出学生发生了什么改变。</li><li>至少有一个具体事件，说明人物做了什么，并把事件与自己的变化联系起来。</li><li>叙述顺序可跟随，过去事件与现在影响表达清楚，明显停顿或语言错误未妨碍理解。</li></ul>
+</details>
+<details><summary>阶段 3　诊断学生起点</summary>
+<p>同样准备 1 分钟，录一段初答。再让学生单独解释人物做过的一件事，以及自己后来怎么做。记录初答和追问的差异。</p>
+<p><b>示例观察</b>　学生能说人物特征，也能用一般过去时叙述事件。整段只说 “She inspired me a lot.”。追问时能说出后来也开始带同学排练，提示缺口在组织和调用细节，而基础词汇与事件表达可直接复用。</p>
+</details>
+<details><summary>阶段 4　分析知识类型与关系</summary>
+<ul><li><b>A 人物特征、B 人物经历、C 对自己的影响</b>是内容组织要素，可以分别取材，再选有解释力的一组串起来。B 如果能解释 C，就优先用作 C 的证据。</li><li><b>D 使用具体例子</b>是跨要素的论证技能。一件事可以同时支撑 A 和 C，前提是听者能听出联系。</li><li><b>E 语言表达与组织</b>贯穿全程，包含连接、时态、指代与节奏。E 与内容的整合要通过完整口语任务观察。</li></ul>
+<p><b>知识类型</b>　事实性知识体现为描述特征和经历的词汇。概念性知识体现为理解事件、特质与影响之间的证据关系。程序性知识体现为按事件 → 解释 → 变化组织内容。元认知知识体现为回听后发现泛泛描述并自我修正。</p>
+<p><b>条件性视角</b>　判断何时一个事件能同时支持特征和影响，何时要另补一句解释或换例子。</p>
+</details>
+<details><summary>阶段 5　选择策略并安排练习梯度</summary>
+<ol><li>对照两段短答，圈出具体行动和个人变化，口头解释哪句能支持判断。</li><li>针对本组缺口做一次 20–30 秒局部练习，用学生自己的事件补齐「她做了什么 → 我后来怎么做」。</li><li>用三条关键词完成整段。下一次撤去结构提示，只留考题和准备时间。整个过程中用录音检验语言与内容是否协同。</li></ol>
+</details>
+<details><summary>阶段 6　反馈调整与完整输出</summary>
+<p><b>反馈</b>　“你把排练讲清楚了。再补一个你后来怎么帮助同学的动作，让听者听到你发生了什么变化。”学生先补一句，再换一件事口头连接事件和影响，随后重新录制整段。</p>
+<p><b>整段示例</b></p>
+<blockquote lang="en">A person who has influenced me is my high school drama teacher, Ms Chen. I used to think she was simply patient, but I eventually realised that she was good at making difficult things feel manageable. I saw that before our first school play. I forgot my lines in a rehearsal and wanted to give up. Instead of telling me to practise the whole scene again, she asked me to work on the opening line. Then she read the next line with me until I could carry on without looking at the script. By the end of the week, I was able to finish the scene on my own. That experience changed how I help other people. Later, when a classmate was struggling with a presentation, I sat with him and helped him rehearse just the first thirty seconds. Once he felt comfortable starting, we moved on to the rest. I still use that approach today whenever a task feels overwhelming.</blockquote>
+<p>用阶段 2 的三项标准标记录音证据。若听者仍说不清变化，回到事件与影响的连接练习，再采一段完整录音。</p>
+</details>
+<details><summary>阶段 7　验证达标、保持与迁移</summary>
+<ul><li><b>T2 达标</b>　独立重录并按三项标准判定，可由同伴复述人物行动和学生改变，作为教师判断的辅助证据。</li><li><b>保持</b>　一周后，在无范文或板书提示下完成同类任务，复测三项标准。间隔为示例安排。</li><li><b>T 迁移</b>　先换一位人物检验近迁移，再用 “Describe a skill you learned from someone.” 改变任务焦点。观察学生能否自主选取事件、解释它如何促成学会某个技能，并按新题组织答案。</li><li><b>A2 下一目标</b>　如果内容完整但换题时仍套用旧结构，下个目标聚焦按新问题重新选择和组织证据。</li></ul>
+</details>
+</section>
+<section class="section refs" id="references" aria-labelledby="references-title">
+<span class="kicker">REFERENCES</span><h2 id="references-title">研究来源与适用边界</h2>
+<ul>
+<li><b>知识类型</b>　Anderson, L. W., &amp; Krathwohl, D. R. (Eds.). (2001). <i>A taxonomy for learning, teaching, and assessing: A revision of Bloom’s taxonomy of educational objectives.</i> Longman. ISBN 9780801319037。原书采用 ISBN 标识。<a href="https://www.loc.gov/item/00063423/">书目</a> · <a href="https://doi.org/10.1207/s15430421tip4104_2">Krathwohl (2002) 概述</a></li>
+<li><b>前置技能与任务分析</b>　Gagné, R. M. (1968). <i>Presidential address of division 15: Learning hierarchies.</i> Educational Psychologist, 6(1), 1–9. <a href="https://doi.org/10.1080/00461526809528968">10.1080/00461526809528968</a></li>
+<li><b>复杂任务、支持和局部练习</b>　van Merriënboer, J. J. G., Clark, R. E., &amp; de Croock, M. B. M. (2002). <i>Blueprints for complex learning: The 4C/ID-model.</i> Educational Technology Research and Development, 50(2), 39–64. <a href="https://doi.org/10.1007/BF02504993">10.1007/BF02504993</a></li>
+<li><b>提取、间隔与交错练习</b>　Weinstein, Y., Madan, C. R., &amp; Sumeracki, M. A. (2018). <i>Teaching the science of learning.</i> Cognitive Research: Principles and Implications, 3, 2. <a href="https://doi.org/10.1186/s41235-017-0087-y">10.1186/s41235-017-0087-y</a></li>
+<li><b>根据目标和差距提供反馈</b>　Hattie, J., &amp; Timperley, H. (2007). <i>The power of feedback.</i> Review of Educational Research, 77(1), 81–112. <a href="https://doi.org/10.3102/003465430298487">10.3102/003465430298487</a></li>
+</ul>
+<div class="grid"><div class="tile"><b>教学实践框架</b><p>七阶段、五种关系和六项质量维度是本工具采用的教学设计框架。Teaching Cycle 沿用培训中的教学闭环。可用多种关系描述同一组知识点。</p></div><div class="tile"><b>待课堂验证</b><p>关系与练习策略的搭配、案例梯度、通过门槛与间隔均是设计建议。用本班学生的起点、达标、保持与迁移证据调整。</p></div></div>
+</section>
+</main>
+<footer><div class="wrap">Practice Design Framework · v1.0.0　 <a href="#overview">返回总览 ↑</a></div></footer>
+<script>
+const stages = [
+  ['明确教学目标','Define Target Performance','A1 · 教学目标',
+   ['学生最终要知道哪些事实或术语？','需要理解哪些概念和关系？','需要独立完成什么任务？','在什么条件下能观察到预期表现？'],
+   '用「给定条件 → 学生完成的任务 → 可观察产出」写目标。',
+   '给定人物题与 1 分钟准备时间，学生独立说一段话，描述人物并解释对自己的影响。'],
+  ['确定成功标准','Set Success Criteria','A1 · 表现证据',
+   ['什么表现算达标？','评价哪些维度？','每个维度达到什么程度？','用什么任务、录音或作品验证？'],
+   '目标说明学生要完成什么。成功标准说明如何用证据判断完成得怎样。',
+   '在一段独立录音中，听到一件具体事件、其与个人变化的联系，以及听者能跟上的组织。'],
+  ['诊断学生起点','Diagnose Starting Point','T1 · 初始表现',
+   ['学生已经掌握什么？哪些尚未掌握？','最早出现困难的是哪一步？','困难来自基础知识、概念理解、操作技能还是综合运用？'],
+   '先采集一份接近目标的初答，再用短任务区分基础缺口与整合困难。',
+   '学生能讲过去发生的事件，追问也能说明自己的改变，但初答缺少事件与影响的连接。'],
+  ['分析知识结构','Analyze Knowledge Structure','INTERVENE · 任务分析'],
+  ['设计练习梯度','Design Practice Progression','INTERVENE · 练习选择'],
+  ['练习、反馈与调整','Practice, Feedback & Adaptation','INTERVENE · 反馈循环'],
+  ['验证达标、保持与迁移','Verify Mastery, Retention & Transfer','T2 / T · 学习证据']
+];
+const types = [
+  ['Factual Knowledge','事实性知识','术语、事实与具体细节。例：人物特点词汇和事件的关键细节。'],
+  ['Conceptual Knowledge','概念性知识','类别、原则及关系。例：什么样的行动能作为某种人物特征的证据。'],
+  ['Procedural Knowledge','程序性知识','步骤、方法和技能。例：先叙述事件，再说明个人变化。'],
+  ['Metacognitive Knowledge','元认知知识','关于学习策略、任务和自身认知的知识。例：知道自己容易省略具体细节，回听时主动核对。']
+];
+const relationships = [
+  ['并列与互补关系','Parallel / Complementary','要素可分别练习，在同一目标下提供互补信息。','分别删除一个要素，其他要素仍能独立产出，但整体表达会少一类信息。','单项练习、选择性组合、完整任务。','先补弱项 → 组合有助于目标的要素 → 回到整段。','特征、经历与影响可分别试讲。先练经历和影响的组合，再把特征放入整段。','把所有组合当作必练清单，或忽视同一事件可能同时支撑多个要素。'],
+  ['前置依赖关系','Prerequisite / Hierarchical','后续表现依赖可识别的基础技能。','用短任务检查基础，再观察给予短时支持后后续任务是否改善。','单项补救、示范、带支架的综合练习。','诊断基础 → 针对性补足 → 连回目标任务 → 撤去支持检验。','若学生无法按先后解释两件事，先练用明确时间标记叙述事件，再回到人物经历与影响。','把教材顺序当成依赖证据，给已掌握前置技能的学生重复整套练习。'],
+  ['相似与易混淆关系','Similar / Confusable','要素表面相似，选择或判断所依赖的线索不同。','给出相近的例子，观察学生是否系统性互换，并追问判断依据。','对比辨析、交错练习、解释线索。','并排对比 → 混合出现 → 独立判断并说明理由。','区分人物做过什么和这件事怎样改变了我。比较 “She rehearsed with me” 与 “I now rehearse with new learners”。','长期把两类题分开练，导致学生靠题目位置猜测。'],
+  ['替代与条件选择关系','Alternative / Conditional','多个方法都能服务目标，适合的方法取决于任务条件。','有意改变条件，要求学生说明为什么改变方法或保留原选择。','同目标变式、策略比较、条件判断。','示范两种方法 → 改变条件并解释选择 → 新题独立选择。','讲长期影响可选两件小事显示变化过程。讲一次转折时可围绕一个关键事件展开。','只教一套结构，或只要求学生轮换方法而不给实际选择依据。'],
+  ['高度相互依赖关系','Interdependent / Integrated','组成技能需要在完整任务中协调，局部表现不足以说明整合水平。','学生分项做得好，但整段中出现组织、语言和内容互相干扰。','完整任务、示例与支架渐退、针对薄弱环节的局部练习。','带支持的完整任务 → 短练瓶颈 → 重新整合并撤架 → 独立完成。','学生单独能举例，但整段举例时丢掉主线。短练一条连接句，再放回两分钟口语任务。','长期拆练词汇、举例与连接句，最后只测分项。']
+];
+const dimensions = [
+  ['准确性','Accuracy','表达、判断或操作符合目标要求。','事实、逻辑、语言和步骤中具体错误的位置。','标出事件与影响的对应关系，修正因果或时态错误，再试讲。','按预设标准核对关键意思，例如事件、行动和结果均清楚且对应正确。'],
+  ['稳定性','Consistency','同一能力目标换练习形式后仍能稳定完成。','学生在多次、不同形式的练习中是否持续达到同一标准。','同一人物用关键词卡、同伴问答和独立录音表达，考察同一项举例能力。','在约定次数与形式中重复达标，记录波动出现在何种形式。'],
+  ['多样性','Variety','教师提供与目标相关的练习形式变化。','变化是否让学生用多种方式练习同一能力，或遇到有意义的变式。','在辨析、口头重述、关键词提示和录音之间切换，保留举证目标。','检查每种形式是否有明确目的，并覆盖需要变化的线索和任务要求。'],
+  ['复杂度','Complexity','逐步提高任务的认知要求与综合难度。','学生能否同时处理更多信息、选择策略或协调多个技能。','从说清一个事件，进到挑选最有说服力的事件并在有限时间内解释影响。','在提高预定难度后仍达到关键标准，再决定是否继续提高难度。'],
+  ['流利度 / 熟练度','Fluency','在准确与可理解的前提下，较顺畅、低负担地完成。','明显停顿、反复、自我修正和时间分配是否妨碍沟通。','短时复述同一结构，再撤去提纲独立表达，保留自然停顿。','在约定时间内完成且听者可跟随，同时保留内容与准确性标准。'],
+  ['保持度','Retention','隔一段时间后仍能提取和运用。','没有即时复习或提示时，学生是否仍能调用所学。','隔数天进行短提取，再录一段完整回答。','按事先约定的间隔和标准独立复测，比较延迟与即时的表现。']
+];
+const strategies = [
+  ['单项练习','一个知识点或可单独诊断的错误拖累表现时，集中补足。'],
+  ['组合练习','多个要素可互补时，选择对目标有意义的组合练习衔接。'],
+  ['对比辨析','学生易混淆时，并排比较并解释判断线索。'],
+  ['交错练习','学生初步掌握几类任务后混合题型，让学生识别需要用哪种方法。'],
+  ['提取练习','学生应能独立调用时，遮住材料主动回忆、解释或演示，再核对。'],
+  ['间隔练习','需要保持时，跨课次安排提取并做延迟复测。'],
+  ['Worked Examples · 示例学习','学生对陌生任务无从下手时，用完整示例展示过程和决策依据。'],
+  ['Scaffolding & Fading · 支架与渐退','任务暂超当前能力时，用提示、部分完成的示例或关键词降低负荷，随表现逐步撤去。'],
+  ['局部技能练习','在完整任务发现明确瓶颈时短练该技能，随即回到完整任务。'],
+  ['完整任务练习','技能需要同时协调时，提供从准备到交付的完整任务。可先简化任务条件。'],
+  ['变化练习','希望学生识别策略适用条件时，有目的地改变人物、题目或约束，并追问选择理由。']
+];
+const byId = id => document.getElementById(id);
+const pairs = (labels, values) => '<dl>' + labels.map((label, index) =>
+  '<dt>' + label + '</dt><dd>' + values[index] + '</dd>').join('') + '</dl>';
+
+function tabs(name, items, label, panel, buttonClass) {
+  const list = byId(name + '-tabs');
+  const panels = byId(name + '-panels');
+  list.setAttribute('role', 'tablist');
+  items.forEach((item, index) => {
+    const id = name + '-' + (index + 1);
+    list.insertAdjacentHTML('beforeend', `<button class="${buttonClass}" type="button" role="tab" id="${id}-tab" aria-controls="${id}">${label(item, index)}</button>`);
+    panels.insertAdjacentHTML('beforeend', `<div id="${id}" role="tabpanel" aria-labelledby="${id}-tab" tabindex="0">${panel(item, index)}</div>`);
+  });
+  const buttons = Array.from(list.children);
+  const select = index => {
+    buttons.forEach((button, position) => {
+      const active = position === index;
+      button.setAttribute('aria-selected', active);
+      button.tabIndex = active ? 0 : -1;
+      panels.children[position].hidden = !active;
+    });
+  };
+  buttons.forEach((button, index) => button.addEventListener('click', () => select(index)));
+  list.addEventListener('keydown', event => {
+    const position = buttons.indexOf(event.target);
+    if (position < 0) return;
+    const last = buttons.length - 1;
+    const positions = {ArrowLeft: position === 0 ? last : position - 1,
+      ArrowRight: position === last ? 0 : position + 1, Home: 0, End: last};
+    if (!(event.key in positions)) return;
+    event.preventDefault();
+    const index = positions[event.key];
+    select(index);
+    buttons[index].focus();
+  });
+  select(0);
+  return select;
+}
+
+const tiles = items => '<div class="grid">' + items.map(([title, body]) =>
+  '<div class="tile"><h4>' + title + '</h4><p>' + body + '</p></div>').join('') + '</div>';
+
+const stageContent = [
+  `<div class="split">
+    <div><h4>设计问题</h4><ul>{questions}</ul><p>{action}</p></div>
+    <aside class="note"><h4>IELTS 课堂示例</h4><p>{example}</p></aside>
+  </div>`,
+  `<span class="kicker">A · KNOWLEDGE TYPES</span><h4>知识类型</h4>
+  <p>修订版 Bloom 分类的知识维度包含以下四类。</p>
+  ${tiles(types.map(([en, zh, body]) => [zh + ' · ' + en, body]))}
+  <div class="note" style="margin-block:12px 20px"><h4>Conditional Knowledge · 条件性知识</h4><p>用作额外的教学分析视角，检查学生是否知道何时、为何使用某种方法。修订版 Bloom 的并列知识类型为上列四种。</p></div>
+  <span class="kicker">B · KNOWLEDGE RELATIONSHIPS</span><h4>知识点之间的关系</h4>
+  <p>以下五种关系来自教学实践中的任务分析。同一组知识点可以同时具有多种关系。</p>
+  <div class="choices" id="relationship-tabs" aria-label="知识点关系"></div><div id="relationship-panels"></div>`,
+  `<span class="kicker">PRACTICE STRATEGIES</span>
+  <p>根据 T1 起点和知识点关系选用策略，并随练习证据调整顺序与难度。</p>
+  <div class="note" style="margin-bottom:12px"><p><b>ABC 并列组合</b>　A、B、C、AB、AC、BC、ABC 是七种可能组合。从中选能够解决当前问题的组合。</p><p><b>高度相互依赖</b>　以完整任务为核心，用局部练习修补具体瓶颈，之后重新整合。</p></div>
+  ${tiles(strategies)}`,
+  `<span class="kicker">FEEDBACK LOOP</span>
+  <div class="strip"><span>练习</span><b class="arrow">→</b><span>观察表现</span><b class="arrow">→</b><span>诊断缺口</span><b class="arrow">→</b><span>调整练习</span><b class="arrow">→</b><span>再次检测</span></div>
+  <p>把反馈对准目标与当前证据，明确学生下一次尝试时要做的具体动作。</p>
+  <div class="choices" id="feedback-tabs" aria-label="反馈分支"></div><div id="feedback-panels"></div>`,
+  `<p>沿用阶段 2 的证据标准，分别安排即时、延迟与换情境的检验。</p>
+  ${tiles([
+    ['Mastery · 达标','用独立表现确认学生是否到达预设目标。T2 未达标时回到 Intervene，诊断并调整。'],
+    ['Retention · 保持','经过一段时间，在无即时提示的条件下检验学生能否提取并运用。'],
+    ['Transfer · 迁移','更换题目、任务条件或真实情境，检验学生能否识别何时适用并调用所学。'],
+    ['Consistency · 稳定性','在同一能力目标下改变练习形式，观察表现是否稳定。迁移另以新的应用任务检验。']
+  ])}
+  <p style="margin-top:12px">结合保持与迁移证据确定 A2 下一目标。</p>`
+];
+
+function stagePanel([zh, en, cycle, questions, action, example], index) {
+  const heading = `<span class="kicker">${cycle}</span><h3>${zh} · ${en}</h3>`;
+  if (index < 3) return heading + stageContent[0]
+    .replace('{questions}', questions.map(question => '<li>' + question + '</li>').join(''))
+    .replace('{action}', action).replace('{example}', example);
+  return heading + stageContent[index - 2];
+}
+
+const selectStage = tabs('stage', stages, ([zh, en], index) =>
+  `<span>0${index + 1}${index < 6 ? ' →' : ''}</span><b>${zh}</b><small>${en}</small>`, stagePanel, 'node');
+
+const bilingual = ([zh, en]) => zh + '<small>' + en + '</small>';
+tabs('relationship', relationships, bilingual, ([zh, en, ...values]) =>
+  '<div class="detail"><h4>' + zh + ' · ' + en + '</h4>' +
+  pairs(['定义','如何判断','练习模式','练习梯度','IELTS 案例','常见错误'], values) + '</div>', 'button choice');
+tabs('dimension', dimensions, bilingual, ([zh, en, ...values]) =>
+  '<div class="detail"><h4>' + en + ' · ' + zh + '</h4>' +
+  pairs(['定义','教师观察','练习体现','达标判断'], values) + '</div>', 'button choice');
+
+const feedback = [
+  ['尚未达标','Not Yet','返回 Intervene',
+   '<p>核对前置知识，按缺口调整讲解方式、示例、支架、练习形式、复杂度、间隔或数量。先判断卡住的原因，再选择调整项。单纯增加重复次数只适用于确实需要更多练习机会的情况。</p><p>若事件已经说清，但影响仍然空泛，示范一句事件与影响的连接。让学生先补关键句，再重录整段，用同一标准复检。</p>'],
+  ['已经达标','Achieved','进入 T 迁移应用',
+   '<p>按标准记录达标证据，撤去当前支架。安排延迟复测，并更换题目或任务条件检查能否自主调用所学。</p><p>把题目换成描述向某人学到的一项技能，观察学生能否重选事例来解释学习过程。用结果确定 A2 下一目标。</p>']
+];
+tabs('feedback', feedback, bilingual, ([zh, en, title, body]) =>
+  '<div class="detail"><h4>' + title + '</h4>' + body + '</div>', 'button choice');
+
+const slides = [...stages.map(([zh]) => ['stage', zh]), ['cycle','教学闭环'],
+  ['dimensions','六项质量维度'], ['example','完整 IELTS 案例'], ['references','研究来源']];
+let currentSlide = 0;
+const present = byId('present');
+const isPresenting = () => document.body.classList.contains('present');
+
+function showSlide(index) {
+  currentSlide = index;
+  const [section, title] = slides[index];
+  document.body.dataset.slide = section;
+  if (section === 'stage') selectStage(index);
+  byId('slide-count').textContent = `${index + 1} / ${slides.length}　${title}`;
+  byId('prev-slide').disabled = index === 0;
+  byId('next-slide').disabled = index === slides.length - 1;
+  window.scrollTo(0, 0);
+}
+present.addEventListener('click', () => {
+  const active = document.body.classList.toggle('present');
+  present.setAttribute('aria-pressed', active);
+  present.textContent = active ? '退出演示' : '演示模式';
+  if (active) {
+    const selected = Array.from(byId('stage-tabs').children).findIndex(tab => tab.getAttribute('aria-selected') === 'true');
+    showSlide(selected);
+  } else {
+    byId('overview').scrollIntoView();
+  }
+});
+byId('prev-slide').addEventListener('click', () => showSlide(currentSlide - 1));
+byId('next-slide').addEventListener('click', () => showSlide(currentSlide + 1));
+byId('stage-tabs').addEventListener('click', event => {
+  const button = event.target.closest('[role="tab"]');
+  if (button && isPresenting()) showSlide(Array.from(byId('stage-tabs').children).indexOf(button));
+});
+byId('stage-tabs').addEventListener('keydown', event => {
+  if (event.defaultPrevented && isPresenting()) {
+    showSlide(Array.from(byId('stage-tabs').children).indexOf(document.activeElement));
+  }
+});
+function overview(event) {
+  event.preventDefault();
+  if (isPresenting()) showSlide(0);
+  else {
+    selectStage(0);
+    byId('overview').scrollIntoView();
+  }
+  byId('stage-1-tab').focus({preventScroll:true});
+}
+document.querySelectorAll('a[href="#overview"], #overview-button').forEach(link => link.addEventListener('click', overview));
+const fullscreen = byId('fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreen.textContent = '请使用浏览器全屏';
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  const active = Boolean(document.fullscreenElement);
+  fullscreen.textContent = active ? '退出全屏' : '全屏';
+  fullscreen.setAttribute('aria-pressed', active);
+});
+
+</script>
+</body>
+</html>

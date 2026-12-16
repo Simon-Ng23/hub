@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classroom Activity Hub · 课堂随机抽取</title>
+  <link rel="stylesheet" href="randomizer.css">
+  <script src="data/collections.js" defer></script>
+  <script src="draw.js" defer></script>
+  <script src="randomizer.js" defer></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="mode-header">
+      <div class="library-heading">
+        <div class="brand-group">
+          <a class="back-hub" href="../../index.html" title="返回 Simon's Teaching Hub">← 返回主页</a>
+          <h1>Classroom Activity Hub</h1>
+        </div>
+        <button id="fullscreen" type="button">全屏展示</button>
+      </div>
+      <nav id="activity-modes" class="activity-modes" aria-label="活动模式">
+        <button type="button" data-mode="vocabulary">Vocabulary</button>
+        <button type="button" data-mode="fluency">Fluency &amp; Coherence</button>
+        <button type="button" data-mode="grammar">Grammar Story Challenge</button>
+        <button type="button" data-mode="pronunciation">Integrated Pronunciation</button>
+        <button type="button" data-mode="number">数字抽取</button>
+      </nav>
+    </header>
+
+    <section id="number-activity" class="display" aria-labelledby="number-title" hidden>
+      <header class="display-header">
+        <h2 id="number-title">数字抽取</h2>
+        <button id="back-to-library" type="button">返回活动素材库</button>
+      </header>
+      <div class="lesson-settings">
+        <label for="number-min">起始数字</label>
+        <input id="number-min" type="number" min="-999999999" max="999999999" value="1" required>
+        <label for="number-max">结束数字</label>
+        <input id="number-max" type="number" min="-999999999" max="999999999" value="30" required>
+        <label for="number-count">每次抽取</label>
+        <input id="number-count" type="number" min="1" max="30" value="1" required>
+        <label><input id="number-unique" type="checkbox" checked> 不重复抽取</label>
+        <button id="number-draw" class="primary" type="button">抽取数字</button>
+      </div>
+      <p>已抽取 <strong id="number-used">0</strong><span id="number-remaining"> · 剩余 <strong id="number-left">30</strong></span><span id="number-repeat-status" hidden> 个 · 允许重复</span></p>
+      <button id="number-reset" type="button">重置本轮</button>
+      <p id="number-notice" role="status"></p>
+      <div class="results"><div class="result"><output id="number-result" class="result-text" aria-live="polite">—</output></div></div>
+      <details><summary>本轮抽取记录</summary><ol id="number-history"></ol></details>
+      <dialog id="number-confirm" aria-labelledby="number-question">
+        <h2 id="number-question">重置本轮？</h2>
+        <p>确认后将清空抽取记录，并恢复所选范围内的全部数字。</p>
+        <button type="button" id="number-keep" autofocus>取消</button> <button type="button" id="number-restart">确认重置</button>
+      </dialog>
+    </section>
+
+    <div id="word-activity">
+      <section class="library" aria-labelledby="library-title">
+        <h2 id="library-title">活动素材库（内置 6 套 + 临时扩展）</h2>
+        <div class="library-controls">
+          <label class="file-select">当前词库
+            <select id="files"><option value="">选择活动词库</option></select>
+          </label>
+          <button id="quick-add-btn" class="primary" type="button">+ 临时添加/粘贴</button>
+          <button id="inspect" type="button" disabled>查看条目</button>
+          <button id="delete" type="button" disabled>删除临时词库…</button>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+
+      <section id="empty" class="empty">
+        <h2>选一套内置词库，或点击「+ 临时添加/粘贴」开始抽取</h2>
+        <p>内置 6 套教学词库已直接静态打包（无需本地服务器），点击上方模式按钮或下拉菜单即可开抽。</p>
+        <p>课上需要临时加料时，点击「+ 临时添加/粘贴」，每行一条即可秒生卡片；用 <code># 类别名</code> 可建多池组合抽签，数据暂存于本机浏览器 <code>localStorage</code>。</p>
+      </section>
+
+      <div id="activity" class="activity" hidden>
+        <section class="display" aria-labelledby="activity-name">
+          <header class="display-header">
+            <div><p id="mode" class="mode"></p><h2 id="activity-name"></h2></div>
+            <div class="draw-controls">
+              <button id="draw" type="button" class="primary">随机抽取</button>
+              <button id="reroll" type="button">重新抽取</button>
+              <button id="reset" type="button">全部重置</button>
+              <label id="repeat-control"><input id="repeat" type="checkbox">允许重复</label>
+            </div>
+          </header>
+          <div id="level-control" class="lesson-settings" hidden>
+            <label for="level">抽取难度</label>
+            <select id="level"><option value="0">全部</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option></select>
+          </div>
+          <div id="story-settings" class="lesson-settings" hidden>
+            <details><summary id="tense-summary">时态范围</summary><fieldset id="tenses"><legend>选择时态</legend></fieldset></details>
+            <label><input id="clause" type="checkbox">加入随机定语从句要求</label>
+          </div>
+          <p id="notice" role="status"></p>
+          <div id="results" class="results"></div>
+        </section>
+
+        <section id="story-controls" class="lesson-settings" aria-label="词汇揭示" hidden>
+          <button id="reveal-next" type="button" class="primary">揭示下一个</button>
+          <button id="show-all" type="button">显示全部</button>
+          <span id="reveal-count" aria-live="polite"></span>
+        </section>
+
+        <section class="timer" aria-labelledby="timer-title">
+          <div class="timer-display"><h2 id="timer-title">课堂计时</h2><p id="clock" role="timer">00:30</p><p id="timer-status" role="status"></p></div>
+          <div class="timer-settings">
+            <div id="speech-settings" class="lesson-settings" hidden>
+              <button id="prep-less" type="button">准备 −5 秒</button><span id="speech-plan"></span><button id="prep-more" type="button">准备 +5 秒</button>
+            </div>
+            <div id="general-duration" class="timer-settings">
+              <label for="duration">时长</label>
+              <div id="presets" aria-label="快捷时长">
+                <button type="button" data-seconds="15">15 秒</button><button type="button" data-seconds="30">30 秒</button>
+                <button type="button" data-seconds="45">45 秒</button><button type="button" data-seconds="60">60 秒</button>
+              </div>
+              <div id="custom"><input id="duration" type="number" value="30" min="1" max="3599" required aria-label="自定义时长（秒）"><span>秒</span><button id="duration-set" type="button">设定</button></div>
+            </div>
+            <div class="timer-controls"><button id="timer-toggle" class="secondary" type="button">开始</button><button id="timer-reset" type="button">重置</button></div>
+          </div>
+        </section>
+
+        <details id="history-panel" class="history"><summary id="history-label">本轮抽取历史（0）</summary><ol id="history"></ol></details>
+      </div>
+    </div>
+  </main>
+
+  <!-- 临时添加/粘贴弹窗 -->
+  <dialog id="quick-add" aria-labelledby="quick-add-title">
+    <header class="dialog-heading">
+      <h2 id="quick-add-title">+ 临时添加 / 粘贴活动卡片</h2>
+      <button id="quick-add-close" type="button" aria-label="关闭">关闭</button>
+    </header>
+    <p class="quick-hint">每行输入一个条目即可生成单列表抽签；若要创建<strong>多类别组合抽签</strong>，用 <code># 类别名</code> 或 <code>【类别名】</code> 独占一行作为分组标题。数据暂存于本机浏览器 <code>localStorage</code>。</p>
+    <div class="quick-form">
+      <label class="quick-label">
+        <span>活动/词库名称</span>
+        <input id="quick-name" type="text" maxlength="80" placeholder="例如：今日口语热身话题 / 临时分组任务">
+      </label>
+      <label class="quick-label">
+        <span>粘贴条目内容（每行一条）</span>
+        <textarea id="quick-text" rows="10" placeholder="单列示例：&#10;Describe a quiet café&#10;Describe a useful gadget&#10;&#10;多类别组合示例：&#10;# 场景&#10;Airport&#10;Hospital&#10;# 突发状况&#10;Lost passport&#10;Flight delayed"></textarea>
+      </label>
+      <p id="quick-stats" class="quick-stats">等待输入…</p>
+      <p id="quick-error" class="quick-error" role="status"></p>
+    </div>
+    <footer>
+      <button id="quick-cancel" type="button">取消</button>
+      <button id="quick-save" class="primary" type="button">保存并立即使用</button>
+    </footer>
+  </dialog>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <header class="dialog-heading"><h2 id="preview-title">词库条目预览</h2><button id="preview-close" type="button" aria-label="关闭预览">关闭</button></header>
+    <p id="preview-summary"></p>
+    <ul id="warnings"></ul>
+    <div id="preview-pools"></div>
+    <p id="preview-error" role="status"></p>
+    <footer><button id="cancel" type="button">完成</button></footer>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">删除临时词库？</h2>
+    <p id="confirm-name"></p>
+    <p>确认后，该临时词库将从当前浏览器的 <code>localStorage</code> 中移除（不影响内置 6 套词库）。</p>
+    <p id="delete-error" role="status"></p>
+    <footer><button id="keep" type="button">保留</button><button id="remove" class="danger" type="button">确认删除</button></footer>
+  </dialog>
+</body>
+</html>
