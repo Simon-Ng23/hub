@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS 口语题库 · 云端工作台</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-hover: #FCFDFD;
+    --surface-muted: #F3F4F6;
+    --border: #E5E7EB;
+    --border-hover: #BFDBFE;
+    --text-main: #111827;
+    --text-sub: #4B5563;
+    --text-muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --core-bg: #ECFDF5;
+    --core-text: #047857;
+    --core-border: #A7F3D0;
+    --add-bg: #F3F4F6;
+    --add-text: #4B5563;
+    --new-bg: #EFF6FF;
+    --new-text: #1D4ED8;
+    --ret-bg: #F5F3FF;
+    --ret-text: #6D28D9;
+    --draft-bg: #FEF3C7;
+    --draft-text: #92400E;
+    --danger: #DC2626;
+    --danger-hover: #B91C1C;
+    --danger-soft: #FEF2F2;
+    --danger-border: #FECACA;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+    --radius: 14px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface-hover: #243247;
+    --surface-muted: #162032;
+    --border: #334155;
+    --border-hover: #60A5FA;
+    --text-main: #F8FAFC;
+    --text-sub: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #60A5FA;
+    --accent-hover: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --core-bg: rgba(16, 185, 129, 0.16);
+    --core-text: #6EE7B7;
+    --core-border: rgba(16, 185, 129, 0.35);
+    --add-bg: rgba(148, 163, 184, 0.14);
+    --add-text: #CBD5E1;
+    --new-bg: rgba(59, 130, 246, 0.18);
+    --new-text: #93C5FD;
+    --ret-bg: rgba(139, 92, 246, 0.18);
+    --ret-text: #C4B5FD;
+    --draft-bg: rgba(245, 158, 11, 0.18);
+    --draft-text: #FCD34D;
+    --danger: #F87171;
+    --danger-hover: #EF4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --danger-border: rgba(239, 68, 68, 0.35);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sub);
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .back-link:hover { border-color: var(--border-hover); color: var(--accent); }
+
+  .brand-title {
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-hover); background: var(--surface-hover); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: transparent; }
+  .btn-danger {
+    background: var(--danger);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); border-color: transparent; }
+  .btn-sm { font-size: 12px; padding: 4px 10px; border-radius: 7px; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-sub); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-muted); color: var(--text-main); }
+
+  /* Auth View */
+  .auth-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--core-text);
+    background: var(--core-bg);
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+
+  .auth-card h1 { font-size: 20px; font-weight: 700; }
+  .auth-desc { font-size: 13.5px; color: var(--text-sub); }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .input, select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text-main);
+    font-size: 14px;
+    transition: border-color 0.15s ease;
+  }
+  .input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .error-box {
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 9px;
+  }
+
+  /* Main App */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .toolbar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .season-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .season-picker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .season-picker select {
+    width: auto;
+    min-width: 200px;
+    font-weight: 600;
+  }
+
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+
+  .stat-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+
+  .filters-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tab-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text-main);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    font-weight: 600;
+  }
+
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr 240px auto;
+    gap: 10px;
+  }
+
+  /* Question Sections */
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 8px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  details.q-card > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  details.q-card > summary::-webkit-details-marker { display: none; }
+
+  .summary-left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .summary-title {
+    font-size: 15.5px;
+    font-weight: 650;
+    color: var(--text-main);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .num-badge {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pill-core { background: var(--core-bg); color: var(--core-text); }
+  .pill-additional { background: var(--add-bg); color: var(--add-text); }
+  .pill-new { background: var(--new-bg); color: var(--new-text); }
+  .pill-retained { background: var(--ret-bg); color: var(--ret-text); }
+  .pill-draft { background: var(--draft-bg); color: var(--draft-text); }
+
+  .q-list {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .q-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-muted);
+  }
+
+  .q-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .q-text-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-local-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-sub);
+    min-width: 24px;
+  }
+
+  .q-text {
+    font-size: 14.5px;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+
+  .q-note {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    padding-left: 32px;
+    white-space: pre-wrap;
+  }
+
+  .q-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .cue-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .cue-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+
+  .cue-list {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--text-main);
+    margin-bottom: 12px;
+  }
+
+  .related-head {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin: 10px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  /* Empty State */
+  .empty-card {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 40px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .empty-card h3 { font-size: 16px; }
+  .empty-card p { font-size: 13.5px; color: var(--text-sub); max-width: 460px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 660px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .modal-head h2 { font-size: 17px; font-weight: 700; }
+
+  .modal-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .modal-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .checklist {
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .check-item:hover { background: var(--surface-muted); }
+
+  .overwrite-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .overwrite-box.armed {
+    border-color: var(--danger-border);
+    background: var(--danger-soft);
+  }
+  .overwrite-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .overwrite-warn {
+    font-size: 12.5px;
+    color: var(--danger);
+    line-height: 1.45;
+  }
+
+  .cycle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cycle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    background: var(--text-main);
+    color: var(--surface);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (max-width: 720px) {
+    .search-row { grid-template-columns: 1fr; }
+    .modal-grid-2, .modal-grid-3 { grid-template-columns: 1fr; }
+    .q-item { flex-direction: column; }
+    .q-actions { align-self: flex-end; }
+  }
+
+  @media print {
+    header, .toolbar-card, .q-actions, .modal-backdrop, .toast, .no-print {
+      display: none !important;
+    }
+    body { background: #FFFFFF; color: #000000; }
+    main { padding: 0; max-width: 100%; }
+    .q-card { box-shadow: none; break-inside: avoid; border-color: #D1D5DB; }
+    .q-item { background: #F9FAFB; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-row">
+      <a class="back-link" href="../../index.html">← 返回总导航</a>
+      <div class="brand-title"><span>🔒</span> IELTS 口语题库 · 云端工作台</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn hidden" id="btnNewQ" type="button">+ 新增题目</button>
+      <button class="btn hidden" id="btnJson" type="button">JSON 导入 / 导出</button>
+      <button class="btn hidden" id="btnPrint" type="button">打印讲义</button>
+      <button class="btn" id="themeToggle" type="button" aria-label="切换深浅主题">
+        <span id="themeIcon">🌙</span><span id="themeLabel">深色</span>
+      </button>
+      <button class="btn btn-ghost hidden" id="btnSignOut" type="button">退出登录</button>
+    </div>
+  </div>
+</header>
+
+<!-- Login Gate -->
+<section id="authView" class="auth-wrap">
+  <form class="auth-card" id="loginForm">
+    <div class="auth-badge">🔒 Supabase Auth + RLS 教师独占</div>
+    <div>
+      <h1>登录口语题库云端工作台</h1>
+      <p class="auth-desc" style="margin-top:6px;">仅限教师本人账号读写，Public 仓库下未登录访客无法读取任何题目数据。</p>
+    </div>
+    <div id="authError" class="error-box hidden"></div>
+    <label class="field">
+      教师邮箱
+      <input class="input" id="loginEmail" type="email" autocomplete="email" required placeholder="teacher@example.com">
+    </label>
+    <label class="field">
+      密码
+      <input class="input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="输入 Supabase 教师密码">
+    </label>
+    <button class="btn btn-primary" id="btnLoginSubmit" type="submit">登录进入题库</button>
+  </form>
+</section>
+
+<!-- Main Workspace -->
+<main id="appView" class="hidden">
+  <section class="toolbar-card">
+    <div class="season-row">
+      <div class="season-picker">
+        <label for="cycleSelect" style="font-size:13px;font-weight:600;color:var(--text-sub);">当前题季</label>
+        <select id="cycleSelect"></select>
+        <button class="btn btn-sm" id="btnManageCycles" type="button">管理题季</button>
+      </div>
+      <div class="stats-row" id="statsRow"></div>
+    </div>
+
+    <div class="filters-grid">
+      <div class="tab-groups">
+        <div class="tabs" id="partTabs" role="group" aria-label="Part 筛选">
+          <button class="tab active" data-val="ALL" type="button">全部部分</button>
+          <button class="tab" data-val="1" type="button">Part 1</button>
+          <button class="tab" data-val="23" type="button">Part 2 + Part 3</button>
+        </div>
+        <div class="tabs" id="occTabs" role="group" aria-label="题季状态">
+          <button class="tab active" data-val="ALL" type="button">全部新旧</button>
+          <button class="tab" data-val="NEW" type="button">New</button>
+          <button class="tab" data-val="RETAINED" type="button">Retained</button>
+        </div>
+        <div class="tabs" id="prioTabs" role="group" aria-label="优先级">
+          <button class="tab active" data-val="ALL" type="button">全部优先级</button>
+          <button class="tab" data-val="CORE" type="button">Core</button>
+          <button class="tab" data-val="ADDITIONAL" type="button">Additional</button>
+        </div>
+        <div class="tabs" id="statusTabs" role="group" aria-label="发布状态">
+          <button class="tab active" data-val="ALL" type="button">全部状态</button>
+          <button class="tab" data-val="PUBLISHED" type="button">已发布</button>
+          <button class="tab" data-val="DRAFT" type="button">草稿</button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <input class="input" id="searchInput" type="search" placeholder="搜索题目正文、Topic、Cue Points 或教师备注…">
+        <select id="topicSelect">
+          <option value="">全部 Topic</option>
+        </select>
+        <button class="btn" id="btnResetFilters" type="button">重置筛选</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="contentArea"></div>
+</main>
+
+<!-- Modal: Add / Edit Question -->
+<div id="questionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <form class="modal" id="questionForm">
+    <div class="modal-head">
+      <h2 id="qModalTitle">新增题目</h2>
+      <button class="btn btn-sm btn-ghost" type="button" data-close="questionModal">✕</button>
+    </div>
+    <input type="hidden" id="qId">
+    <div class="modal-grid-2">
+      <label class="field">
+        所属题季
+        <select id="qCycle" required></select>
+      </label>
+      <label class="field">
+        Part
+        <select id="qPart" required>
+          <option value="1">Part 1</option>
+          <option value="2">Part 2</option>
+          <option value="3">Part 3</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="modal-grid-3">
+      <label class="field">
+        题季新旧 (Occurrence)
+        <select id="qOcc">
+          <option value="NEW">New</option>
+          <option value="RETAINED">Retained</option>
+        </select>
+      </label>
+      <label class="field">
+        优先级 (Priority)
+        <select id="qPrio">
+          <option value="CORE">Core</option>
+          <option value="ADDITIONAL">Additional</option>
+        </select>
+      </label>
+      <label class="field">
+        发布状态 (Status)
+        <select id="qStatus">
+          <option value="PUBLISHED">Published (已发布)</option>
+          <option value="DRAFT">Draft (草稿)</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      Topic 话题
+      <input class="input" id="qTopic" list="topicDatalist" required placeholder="例如：Work or Studies / Describe a person...">
+      <datalist id="topicDatalist"></datalist>
+    </label>
+
+    <label class="field">
+      题目正文
+      <textarea id="qText" rows="3" required placeholder="输入英文题目或 Part 2 题卡标题…"></textarea>
+    </label>
+
+    <label class="field hidden" id="qCueWrap">
+      Part 2 Cue Points（每行一条）
+      <textarea id="qCues" rows="4" placeholder="Who this person is&#10;How you knew them&#10;What you usually do together&#10;And explain why..."></textarea>
+    </label>
+
+    <div class="field hidden" id="qRelWrap">
+      <span>关联 Part 2 题卡（支持多对多）</span>
+      <div class="checklist" id="qRelList"></div>
+    </div>
+
+    <label class="field">
+      教师课堂备注（仅教师可见）
+      <textarea id="qNotes" rows="2" placeholder="可选：拓展语料、学生常见扣分点、串联思路…"></textarea>
+    </label>
+
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="questionModal">取消</button>
+      <button class="btn btn-primary" id="btnSaveQ" type="submit">保存到云端</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal: Cycle Manager -->
+<div id="cycleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>管理题季</h2>
+      <button class="btn btn-sm btn-ghost" type="button" data-close="cycleModal">✕</button>
+    </div>
+    <div id="cycleList" class="cycle-list"></div>
+    <form id="newCycleForm" style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--border);">
+      <div style="font-size:14px;font-weight:650;">新建题季</div>
+      <div class="modal-grid-3">
+        <label class="field">
+          题季名称
+          <input class="input" id="newCycleName" required placeholder="如 2027 Jan–Apr">
+        </label>
+        <label class="field">
+          开始日期
+          <input class="input" id="newCycleStart" type="date">
+        </label>
+        <label class="field">
+          结束日期
+          <input class="input" id="newCycleEnd" type="date">
+        </label>
+      </div>
+      <label class="check-item" style="padding-left:0;">
+        <input type="checkbox" id="newCycleCurrent" checked>
+        <span>设为当前默认题季</span>
+      </label>
+      <div class="modal-foot" style="border-top:none;padding-top:0;">
+        <button class="btn btn-primary" type="submit">创建题季</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: JSON Import / Export -->
+<div id="jsonModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>JSON 批量导入 / 云端导出</h2>
+      <button class="btn btn-sm btn-ghost" type="button" data-close="jsonModal">✕</button>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+      <div>
+        <div style="font-size:14px;font-weight:650;">导出当前云端完整题库</div>
+        <div style="font-size:12.5px;color:var(--text-sub);">导出全部题季、题目、教师备注与 Part 2↔3 关联为便携 JSON 备份。</div>
+      </div>
+      <button class="btn" id="btnExportJson" type="button">⬇ 导出 JSON 备份</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:14px;font-weight:650;">从 JSON 批量导入到云端</div>
+      <label class="field">
+        选择本地导出的 .json 文件
+        <input class="input" id="jsonFileInput" type="file" accept=".json,application/json">
+      </label>
+      <label class="field">
+        或直接粘贴 JSON 内容
+        <textarea id="jsonPasteInput" rows="5" placeholder='{"schema_version":1,"cycles":[...],"questions":[...],"relations":[...]}'></textarea>
+      </label>
+      <div id="jsonPreview" style="font-size:12.5px;color:var(--text-sub);">尚未解析到有效导入数据。</div>
+
+      <div id="overwriteBox" class="overwrite-box">
+        <label class="overwrite-label">
+          <input type="checkbox" id="overwriteCheck">
+          <span>覆盖导入（清空当前云端题库后重新导入）</span>
+        </label>
+        <div id="overwriteWarn" class="overwrite-warn hidden">
+          ⚠️ 高危操作提示：勾选后将先彻底清空你云端账号下现有的全部题季、题目和关联关系，再写入本份 JSON 数据（适合用 Mac mini 正式版 726 道题一键覆盖测试数据，不会留任何重复题）。
+        </div>
+      </div>
+
+      <div id="importProgress" style="font-size:13px;color:var(--accent);font-weight:600;" class="hidden"></div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="jsonModal">关闭</button>
+      <button class="btn btn-primary" id="btnRunImport" type="button" disabled>开始增量导入</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Public Supabase project configuration (anon/publishable key only — never embed service_role keys or passwords)
+  const SUPABASE_URL = 'https://kmtrswdbyiozfbgxrubb.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GCOPjR4zKqv5OOGbNn_RiQ_Sjom0bZV';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const state = {
+    user: null,
+    cycles: [],
+    questions: [],
+    relations: [],
+    selectedCycleId: null,
+    filters: {
+      part: 'ALL',
+      occurrence: 'ALL',
+      priority: 'ALL',
+      status: 'ALL',
+      topic: '',
+      q: ''
+    },
+    parsedImport: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // Theme handling (shared key with Simon's Teaching Hub)
+  const THEME_KEY = 'simon_hub_theme';
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+    $('themeLabel').textContent = theme === 'dark' ? '浅色' : '深色';
+  }
+  const initialTheme = localStorage.getItem(THEME_KEY) ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(initialTheme);
+  $('themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  function showToast(msg, ms = 3200) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.add('hidden'), ms);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const twoDigits = (n) => String(n).padStart(2, '0');
+
+  // Fetch all rows from a table cleanly using range pagination
+  async function fetchAllRows(table, orderCol, ascending = true) {
+    const pageSize = 1000;
+    let from = 0;
+    let all = [];
+    while (true) {
+      let query = sb.from(table).select('*').range(from, from + pageSize - 1);
+      if (orderCol) query = query.order(orderCol, { ascending });
+      const { data, error } = await query;
+      if (error) throw error;
+      if (!data || data.length === 0) break;
+      all = all.concat(data);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+    return all;
+  }
+
+  function setSignedInUI(user) {
+    state.user = user;
+    const signedIn = Boolean(user);
+    $('authView').classList.toggle('hidden', signedIn);
+    $('appView').classList.toggle('hidden', !signedIn);
+    ['btnNewQ', 'btnJson', 'btnPrint', 'btnSignOut'].forEach((id) => {
+      $(id).classList.toggle('hidden', !signedIn);
+    });
+  }
+
+  async function loadAllData() {
+    $('contentArea').innerHTML = '<div class="empty-card"><p>正在从 Supabase 安全加载题库…</p></div>';
+    try {
+      const [cycles, questions, relations] = await Promise.all([
+        fetchAllRows('speaking_cycles', 'created_at', false),
+        fetchAllRows('speaking_questions', 'sort_order', true),
+        fetchAllRows('speaking_relations', 'created_at', true)
+      ]);
+
+      state.cycles = cycles;
+      state.questions = questions;
+      state.relations = relations;
+
+      if (!state.cycles.some((c) => c.id === state.selectedCycleId)) {
+        const current = state.cycles.find((c) => c.is_current) || state.cycles[0];
+        state.selectedCycleId = current ? current.id : null;
+      }
+
+      renderCycleSelect();
+      renderTopicFilter();
+      renderWorkspace();
+    } catch (err) {
+      $('contentArea').innerHTML = `<div class="error-box">加载数据失败：${escapeHtml(err.message || err)}</div>`;
+    }
+  }
+
+  function renderCycleSelect() {
+    const sel = $('cycleSelect');
+    if (state.cycles.length === 0) {
+      sel.innerHTML = '<option value="">暂无题季（请先导入或新建）</option>';
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = state.cycles.map((c) => {
+      const tag = c.is_current ? ' · 当前' : '';
+      return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name + tag)}</option>`;
+    }).join('');
+    sel.value = state.selectedCycleId || state.cycles[0].id;
+  }
+
+  function currentCycleQuestions() {
+    if (!state.selectedCycleId) return [];
+    return state.questions
+      .filter((q) => q.cycle_id === state.selectedCycleId)
+      .sort((a, b) => (a.sort_order - b.sort_order) || a.id.localeCompare(b.id));
+  }
+
+  function renderTopicFilter() {
+    const rows = currentCycleQuestions();
+    const topics = [...new Set(rows.map((q) => q.topic || 'General'))].sort((a, b) => a.localeCompare(b));
+    const sel = $('topicSelect');
+    const prev = state.filters.topic;
+    sel.innerHTML = '<option value="">全部 Topic (' + topics.length + ')</option>' +
+      topics.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+    if (topics.includes(prev)) {
+      sel.value = prev;
+    } else {
+      state.filters.topic = '';
+      sel.value = '';
+    }
+    $('topicDatalist').innerHTML = topics.map((t) => `<option value="${escapeHtml(t)}">`).join('');
+  }
+
+  function buildRelationMaps(cycleRows) {
+    const validIds = new Set(cycleRows.map((q) => q.id));
+    const p2ToP3 = new Map();
+    const p3ToP2 = new Map();
+    for (const rel of state.relations) {
+      if (!validIds.has(rel.part2_id) || !validIds.has(rel.part3_id)) continue;
+      if (!p2ToP3.has(rel.part2_id)) p2ToP3.set(rel.part2_id, new Set());
+      if (!p3ToP2.has(rel.part3_id)) p3ToP2.set(rel.part3_id, new Set());
+      p2ToP3.get(rel.part2_id).add(rel.part3_id);
+      p3ToP2.get(rel.part3_id).add(rel.part2_id);
+    }
+    return { p2ToP3, p3ToP2 };
+  }
+
+  function computeStableNumbering(rows, p2ToP3, p3ToP2) {
+    const p1Topics = [...new Set(rows.filter((q) => q.part === 1).map((q) => q.topic || 'General'))];
+    const topicNumbers = new Map(p1Topics.map((t, i) => [t, twoDigits(i + 1)]));
+    const p1LocalNumbers = new Map();
+    for (const t of p1Topics) {
+      rows.filter((q) => q.part === 1 && (q.topic || 'General') === t)
+        .forEach((q, i) => p1LocalNumbers.set(q.id, i + 1));
+    }
+
+    const p2Cards = new Map();
+    const p2RelatedNums = new Map();
+    const p2Rows = rows.filter((q) => q.part === 2);
+    const p3ById = new Map(rows.filter((q) => q.part === 3).map((q) => [q.id, q]));
+
+    p2Rows.forEach((p2, i) => {
+      p2Cards.set(p2.id, twoDigits(i + 1));
+      const linkedSet = p2ToP3.get(p2.id) || new Set();
+      const children = rows.filter((q) => q.part === 3 && linkedSet.has(q.id));
+      p2RelatedNums.set(p2.id, new Map(children.map((c, j) => [c.id, twoDigits(j + 1)])));
+    });
+
+    const indepP3 = new Map();
+    rows.filter((q) => q.part === 3 && !(p3ToP2.get(q.id) && p3ToP2.get(q.id).size > 0))
+      .forEach((q, i) => indepP3.set(q.id, twoDigits(i + 1)));
+
+    return { topicNumbers, p1LocalNumbers, p2Cards, p2RelatedNums, indepP3, p3ById };
+  }
+
+  function badgesHtml(q) {
+    const parts = [];
+    parts.push(q.priority === 'CORE'
+      ? '<span class="pill pill-core">Core</span>'
+      : '<span class="pill pill-additional">Additional</span>');
+    parts.push(q.occurrence === 'NEW'
+      ? '<span class="pill pill-new">New</span>'
+      : '<span class="pill pill-retained">Retained</span>');
+    if (q.status === 'DRAFT') {
+      parts.push('<span class="pill pill-draft">Draft 草稿</span>');
+    }
+    return parts.join('');
+  }
+
+  function matchesFilter(q) {
+    const f = state.filters;
+    if (f.occurrence !== 'ALL' && q.occurrence !== f.occurrence) return false;
+    if (f.priority !== 'ALL' && q.priority !== f.priority) return false;
+    if (f.status !== 'ALL' && q.status !== f.status) return false;
+    if (f.topic && (q.topic || 'General') !== f.topic) return false;
+    if (f.q) {
+      const needle = f.q.trim().toLowerCase();
+      if (needle) {
+        const hay = [
+          q.text || '',
+          q.topic || '',
+          q.teacher_notes || '',
+          ...(Array.isArray(q.cue_points) ? q.cue_points : [])
+        ].join('\n').toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+    }
+    return true;
+  }
+
+  function renderWorkspace() {
+    const rows = currentCycleQuestions();
+    const { p2ToP3, p3ToP2 } = buildRelationMaps(rows);
+    const numbers = computeStableNumbering(rows, p2ToP3, p3ToP2);
+
+    // Summary stats
+    const p1Count = rows.filter((q) => q.part === 1).length;
+    const p2Count = rows.filter((q) => q.part === 2).length;
+    const p3Count = rows.filter((q) => q.part === 3).length;
+    const coreCount = rows.filter((q) => q.priority === 'CORE').length;
+    const pubCount = rows.filter((q) => q.status === 'PUBLISHED').length;
+    const draftCount = rows.filter((q) => q.status === 'DRAFT').length;
+
+    $('statsRow').innerHTML = `
+      <span class="stat-pill">总题数 <strong>${rows.length}</strong></span>
+      <span class="stat-pill">P1 ${p1Count} · P2 ${p2Count} · P3 ${p3Count}</span>
+      <span class="stat-pill">Core ${coreCount} · Additional ${rows.length - coreCount}</span>
+      <span class="stat-pill">已发布 ${pubCount} · 草稿 ${draftCount}</span>
+    `;
+
+    const container = $('contentArea');
+    if (rows.length === 0) {
+      container.innerHTML = `
+        <div class="empty-card">
+          <h3>当前云端题库为空</h3>
+          <p>你可以点击上方或下方按钮导入桌面导出的测试 JSON（634 道题），或在 Mac mini 运行导出脚本一键覆盖导入 726 道正式题。</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+            <button class="btn btn-primary" id="emptyImportBtn" type="button">导入 JSON 题库</button>
+            <button class="btn" id="emptyNewBtn" type="button">+ 手动新增题目</button>
+          </div>
+        </div>
+      `;
+      $('emptyImportBtn').addEventListener('click', openJsonModal);
+      $('emptyNewBtn').addEventListener('click', () => openQuestionModal(null));
+      return;
+    }
+
+    const filtered = rows.filter(matchesFilter);
+    const showPart = state.filters.part;
+    let html = '';
+
+    // Part 1 Section
+    if (showPart === 'ALL' || showPart === '1') {
+      const p1Filtered = filtered.filter((q) => q.part === 1);
+      if (p1Filtered.length > 0) {
+        html += `<section><h2 class="section-title">Part 1 · ${p1Filtered.length} 题</h2>`;
+        const topics = [...new Set(p1Filtered.map((q) => q.topic || 'General'))];
+        for (const topic of topics) {
+          const items = p1Filtered.filter((q) => (q.topic || 'General') === topic);
+          const tNum = numbers.topicNumbers.get(topic) || '--';
+          html += `
+            <details class="q-card" open>
+              <summary>
+                <div class="summary-left">
+                  <div class="summary-title">
+                    <span class="num-badge">${escapeHtml(tNum)}</span>
+                    <span>${escapeHtml(topic)}</span>
+                    <span style="font-size:12.5px;font-weight:500;color:var(--text-muted);">(${items.length} 题)</span>
+                  </div>
+                </div>
+              </summary>
+              <div class="q-list">
+                ${items.map((q) => `
+                  <div class="q-item">
+                    <div class="q-item-main">
+                      <div class="q-text-row">
+                        <span class="q-local-num">${numbers.p1LocalNumbers.get(q.id) || ''}.</span>
+                        <span class="q-text">${escapeHtml(q.text)}</span>
+                        ${badgesHtml(q)}
+                      </div>
+                      ${q.teacher_notes ? `<div class="q-note">📝 ${escapeHtml(q.teacher_notes)}</div>` : ''}
+                    </div>
+                    <div class="q-actions">
+                      <button class="btn btn-sm" type="button" data-edit="${escapeHtml(q.id)}">编辑</button>
+                      <button class="btn btn-sm btn-ghost" type="button" data-del="${escapeHtml(q.id)}" style="color:var(--danger);">删除</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `;
+        }
+        html += '</section>';
+      }
+    }
+
+    // Part 2 + Part 3 Section
+    if (showPart === 'ALL' || showPart === '23') {
+      const filteredIds = new Set(filtered.map((q) => q.id));
+      const p3FilteredIds = new Set(filtered.filter((q) => q.part === 3).map((q) => q.id));
+
+      const p2Visible = rows.filter((q) => {
+        if (q.part !== 2) return false;
+        if (filteredIds.has(q.id)) return true;
+        const linked = p2ToP3.get(q.id);
+        if (!linked) return false;
+        for (const p3Id of linked) {
+          if (p3FilteredIds.has(p3Id)) return true;
+        }
+        return false;
+      });
+
+      if (p2Visible.length > 0) {
+        html += `<section><h2 class="section-title">Part 2 + Part 3 · ${p2Visible.length} 张题卡</h2>`;
+        for (const p2 of p2Visible) {
+          const cardNum = numbers.p2Cards.get(p2.id) || '--';
+          const linkedSet = p2ToP3.get(p2.id) || new Set();
+          const childList = rows.filter((q) => q.part === 3 && linkedSet.has(q.id) && p3FilteredIds.has(q.id));
+          const p2OwnMatched = filteredIds.has(p2.id);
+          const cues = Array.isArray(p2.cue_points) ? p2.cue_points : [];
+          const relNumMap = numbers.p2RelatedNums.get(p2.id) || new Map();
+
+          html += `
+            <details class="q-card" open>
+              <summary>
+                <div class="summary-left">
+                  <div class="summary-title">
+                    <span class="num-badge">${escapeHtml(cardNum)}</span>
+                    <span>${escapeHtml(p2.text)}</span>
+                  </div>
+                  <div class="meta-line">
+                    <span>${escapeHtml(p2.topic || 'General')}</span>
+                    ${badgesHtml(p2)}
+                    ${!p2OwnMatched ? '<span style="color:var(--accent);">· 由关联 Part 3 命中展示</span>' : ''}
+                  </div>
+                </div>
+                <div class="q-actions" onclick="event.preventDefault();event.stopPropagation();">
+                  <button class="btn btn-sm" type="button" data-edit="${escapeHtml(p2.id)}">编辑</button>
+                  <button class="btn btn-sm btn-ghost" type="button" data-del="${escapeHtml(p2.id)}" style="color:var(--danger);">删除</button>
+                </div>
+              </summary>
+              <div class="cue-box">
+                ${cues.length > 0 ? `
+                  <div class="cue-label">You should say:</div>
+                  <ul class="cue-list">${cues.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}</ul>
+                ` : ''}
+                ${p2.teacher_notes ? `<div class="q-note" style="padding-left:0;margin-bottom:10px;">📝 ${escapeHtml(p2.teacher_notes)}</div>` : ''}
+                <div class="related-head">Related Part 3 (${childList.length})</div>
+                ${childList.length > 0 ? `
+                  <div class="q-list" style="margin-top:6px;padding-top:8px;">
+                    ${childList.map((c) => `
+                      <div class="q-item">
+                        <div class="q-item-main">
+                          <div class="q-text-row">
+                            <span class="q-local-num">${escapeHtml(relNumMap.get(c.id) || '--')}</span>
+                            <span class="q-text">${escapeHtml(c.text)}</span>
+                            ${badgesHtml(c)}
+                          </div>
+                          ${c.teacher_notes ? `<div class="q-note">📝 ${escapeHtml(c.teacher_notes)}</div>` : ''}
+                        </div>
+                        <div class="q-actions">
+                          <button class="btn btn-sm" type="button" data-edit="${escapeHtml(c.id)}">编辑</button>
+                          <button class="btn btn-sm btn-ghost" type="button" data-del="${escapeHtml(c.id)}" style="color:var(--danger);">删除</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : '<p style="font-size:13px;color:var(--text-muted);">当前筛选下暂无关联的 Part 3 题目。</p>'}
+              </div>
+            </details>
+          `;
+        }
+        html += '</section>';
+      }
+
+      // Independent Part 3 (no linked Part 2)
+      const indepFiltered = filtered.filter((q) => q.part === 3 && !(p3ToP2.get(q.id) && p3ToP2.get(q.id).size > 0));
+      if (indepFiltered.length > 0) {
+        html += `
+          <section>
+            <h2 class="section-title">Part 3 · 独立题目 (${indepFiltered.length})</h2>
+            <div class="q-card">
+              <div class="q-list" style="margin-top:0;padding-top:0;border-top:none;">
+                ${indepFiltered.map((q) => `
+                  <div class="q-item">
+                    <div class="q-item-main">
+                      <div class="q-text-row">
+                        <span class="q-local-num">${escapeHtml(numbers.indepP3.get(q.id) || '--')}</span>
+                        <span class="q-text">${escapeHtml(q.text)}</span>
+                        ${badgesHtml(q)}
+                      </div>
+                      <div class="meta-line" style="padding-left:32px;">${escapeHtml(q.topic || 'General')}</div>
+                      ${q.teacher_notes ? `<div class="q-note">📝 ${escapeHtml(q.teacher_notes)}</div>` : ''}
+                    </div>
+                    <div class="q-actions">
+                      <button class="btn btn-sm" type="button" data-edit="${escapeHtml(q.id)}">编辑</button>
+                      <button class="btn btn-sm btn-ghost" type="button" data-del="${escapeHtml(q.id)}" style="color:var(--danger);">删除</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+    }
+
+    if (!html) {
+      html = '<div class="empty-card"><h3>没有符合当前筛选条件的题目</h3><p>试试清空搜索关键词或切换筛选标签。</p></div>';
+    }
+
+    container.innerHTML = html;
+
+    // Bind edit & delete buttons inside rendered area
+    container.querySelectorAll('[data-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = state.questions.find((item) => item.id === btn.dataset.edit);
+        if (q) openQuestionModal(q);
+      });
+    });
+
+    container.querySelectorAll('[data-del]').forEach((btn) => {
+      btn.addEventListener('click', () => deleteQuestion(btn.dataset.del));
+    });
+  }
+
+  // Filter bindings
+  function bindTabGroup(groupId, filterKey) {
+    $(groupId).addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      $(groupId).querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+      state.filters[filterKey] = btn.dataset.val;
+      renderWorkspace();
+    });
+  }
+
+  bindTabGroup('partTabs', 'part');
+  bindTabGroup('occTabs', 'occurrence');
+  bindTabGroup('prioTabs', 'priority');
+  bindTabGroup('statusTabs', 'status');
+
+  $('topicSelect').addEventListener('change', (e) => {
+    state.filters.topic = e.target.value;
+    renderWorkspace();
+  });
+
+  $('searchInput').addEventListener('input', (e) => {
+    state.filters.q = e.target.value;
+    renderWorkspace();
+  });
+
+  $('cycleSelect').addEventListener('change', (e) => {
+    state.selectedCycleId = e.target.value;
+    renderTopicFilter();
+    renderWorkspace();
+  });
+
+  $('btnResetFilters').addEventListener('click', () => {
+    state.filters = { part: 'ALL', occurrence: 'ALL', priority: 'ALL', status: 'ALL', topic: '', q: '' };
+    ['partTabs', 'occTabs', 'prioTabs', 'statusTabs'].forEach((id) => {
+      const tabs = $(id).querySelectorAll('.tab');
+      tabs.forEach((t, idx) => t.classList.toggle('active', idx === 0));
+    });
+    $('topicSelect').value = '';
+    $('searchInput').value = '';
+    renderWorkspace();
+  });
+
+  // Modals close helpers
+  document.querySelectorAll('[data-close]').forEach((btn) => {
+    btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) bd.classList.add('hidden');
+    });
+  });
+
+  // Add / Edit Question Modal
+  function togglePartSpecificFields() {
+    const part = Number($('qPart').value);
+    $('qCueWrap').classList.toggle('hidden', part !== 2);
+    $('qRelWrap').classList.toggle('hidden', part !== 3);
+  }
+  $('qPart').addEventListener('change', togglePartSpecificFields);
+
+  function openQuestionModal(q) {
+    if (state.cycles.length === 0) {
+      showToast('请先新建一个题季或导入 JSON');
+      openCycleModal();
+      return;
+    }
+
+    $('qCycle').innerHTML = state.cycles.map((c) =>
+      `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`
+    ).join('');
+
+    const targetCycleId = q ? q.cycle_id : (state.selectedCycleId || state.cycles[0].id);
+    $('qCycle').value = targetCycleId;
+
+    if (q) {
+      $('qModalTitle').textContent = '编辑题目';
+      $('qId').value = q.id;
+      $('qPart').value = String(q.part);
+      $('qOcc').value = q.occurrence;
+      $('qPrio').value = q.priority;
+      $('qStatus').value = q.status;
+      $('qTopic').value = q.topic || '';
+      $('qText').value = q.text || '';
+      $('qCues').value = Array.isArray(q.cue_points) ? q.cue_points.join('\n') : '';
+      $('qNotes').value = q.teacher_notes || '';
+    } else {
+      $('qModalTitle').textContent = '新增题目';
+      $('qId').value = '';
+      $('qPart').value = '1';
+      $('qOcc').value = 'NEW';
+      $('qPrio').value = 'CORE';
+      $('qStatus').value = 'PUBLISHED';
+      $('qTopic').value = '';
+      $('qText').value = '';
+      $('qCues').value = '';
+      $('qNotes').value = '';
+    }
+
+    // Build Part 2 checklist for Part 3 linking
+    const p2Candidates = state.questions.filter((item) => item.part === 2 && item.cycle_id === targetCycleId);
+    const currentLinked = new Set(
+      q ? state.relations.filter((r) => r.part3_id === q.id).map((r) => r.part2_id) : []
+    );
+    $('qRelList').innerHTML = p2Candidates.length === 0
+      ? '<span style="font-size:12.5px;color:var(--text-muted);">当前题季暂无 Part 2 题卡可关联。</span>'
+      : p2Candidates.map((p2) => `
+          <label class="check-item">
+            <input type="checkbox" value="${escapeHtml(p2.id)}" ${currentLinked.has(p2.id) ? 'checked' : ''}>
+            <span><strong>[${escapeHtml(p2.topic || 'General')}]</strong> ${escapeHtml(p2.text)}</span>
+          </label>
+        `).join('');
+
+    togglePartSpecificFields();
+    $('questionModal').classList.remove('hidden');
+  }
+
+  $('btnNewQ').addEventListener('click', () => openQuestionModal(null));
+
+  $('questionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('btnSaveQ');
+    btn.disabled = true;
+    try {
+      const qId = $('qId').value.trim();
+      const cycleId = $('qCycle').value;
+      const part = Number($('qPart').value);
+      const cues = part === 2
+        ? $('qCues').value.split('\n').map((s) => s.trim()).filter(Boolean)
+        : [];
+
+      const payload = {
+        user_id: state.user.id,
+        cycle_id: cycleId,
+        part,
+        topic: $('qTopic').value.trim() || 'General',
+        text: $('qText').value.trim(),
+        cue_points: cues,
+        occurrence: $('qOcc').value,
+        priority: $('qPrio').value,
+        status: $('qStatus').value,
+        teacher_notes: $('qNotes').value.trim()
+      };
+
+      let savedId = qId;
+      if (qId) {
+        const { error } = await sb.from('speaking_questions').update(payload).eq('id', qId);
+        if (error) throw error;
+      } else {
+        const maxSort = state.questions
+          .filter((item) => item.cycle_id === cycleId)
+          .reduce((acc, item) => Math.max(acc, item.sort_order || 0), 0);
+        payload.sort_order = maxSort + 1;
+        const { data, error } = await sb.from('speaking_questions').insert(payload).select('id').single();
+        if (error) throw error;
+        savedId = data.id;
+      }
+
+      if (part === 3) {
+        const selectedP2 = [...$('qRelList').querySelectorAll('input:checked')].map((cb) => cb.value);
+        const { error: delRelErr } = await sb.from('speaking_relations').delete().eq('part3_id', savedId);
+        if (delRelErr) throw delRelErr;
+        if (selectedP2.length > 0) {
+          const relRows = selectedP2.map((p2Id) => ({
+            user_id: state.user.id,
+            part2_id: p2Id,
+            part3_id: savedId
+          }));
+          const { error: insRelErr } = await sb.from('speaking_relations').insert(relRows);
+          if (insRelErr) throw insRelErr;
+        }
+      }
+
+      $('questionModal').classList.add('hidden');
+      showToast(qId ? '题目已更新' : '题目已保存到云端');
+      await loadAllData();
+    } catch (err) {
+      alert('保存失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  async function deleteQuestion(qId) {
+    const q = state.questions.find((item) => item.id === qId);
+    if (!q) return;
+    if (!confirm(`确定删除这道 Part ${q.part} 题目吗？\n\n${q.text}`)) return;
+    try {
+      const { error } = await sb.from('speaking_questions').delete().eq('id', qId);
+      if (error) throw error;
+      showToast('已删除题目');
+      await loadAllData();
+    } catch (err) {
+      alert('删除失败：' + (err.message || err));
+    }
+  }
+
+  // Cycle Manager Modal
+  function openCycleModal() {
+    renderCycleList();
+    $('cycleModal').classList.remove('hidden');
+  }
+
+  function renderCycleList() {
+    if (state.cycles.length === 0) {
+      $('cycleList').innerHTML = '<p style="font-size:13px;color:var(--text-muted);">暂无题季。</p>';
+      return;
+    }
+    $('cycleList').innerHTML = state.cycles.map((c) => {
+      const count = state.questions.filter((q) => q.cycle_id === c.id).length;
+      const dates = [c.starts_on, c.ends_on].filter(Boolean).join(' ~ ');
+      return `
+        <div class="cycle-row">
+          <div>
+            <div style="font-weight:650;font-size:14px;">
+              ${escapeHtml(c.name)}
+              ${c.is_current ? '<span class="pill pill-core" style="margin-left:6px;">当前默认</span>' : ''}
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);">${count} 道题${dates ? ' · ' + escapeHtml(dates) : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${!c.is_current ? `<button class="btn btn-sm" type="button" data-set-cur="${escapeHtml(c.id)}">设为默认</button>` : ''}
+            <button class="btn btn-sm btn-ghost" type="button" data-del-cycle="${escapeHtml(c.id)}" style="color:var(--danger);">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    $('cycleList').querySelectorAll('[data-set-cur]').forEach((btn) => {
+      btn.addEventListener('click', () => setCurrentCycle(btn.dataset.setCur));
+    });
+    $('cycleList').querySelectorAll('[data-del-cycle]').forEach((btn) => {
+      btn.addEventListener('click', () => deleteCycle(btn.dataset.delCycle));
+    });
+  }
+
+  async function clearCurrentFlag() {
+    const { error } = await sb.from('speaking_cycles')
+      .update({ is_current: false })
+      .eq('user_id', state.user.id)
+      .eq('is_current', true);
+    if (error) throw error;
+  }
+
+  async function setCurrentCycle(cycleId) {
+    try {
+      await clearCurrentFlag();
+      const { error } = await sb.from('speaking_cycles').update({ is_current: true }).eq('id', cycleId);
+      if (error) throw error;
+      state.selectedCycleId = cycleId;
+      showToast('已切换默认题季');
+      await loadAllData();
+      renderCycleList();
+    } catch (err) {
+      alert('切换失败：' + (err.message || err));
+    }
+  }
+
+  async function deleteCycle(cycleId) {
+    const c = state.cycles.find((item) => item.id === cycleId);
+    if (!c) return;
+    const count = state.questions.filter((q) => q.cycle_id === cycleId).length;
+    if (!confirm(`确定删除题季「${c.name}」及其下全部 ${count} 道题目吗？此操作不可撤销。`)) return;
+    try {
+      const { error } = await sb.from('speaking_cycles').delete().eq('id', cycleId);
+      if (error) throw error;
+      if (state.selectedCycleId === cycleId) state.selectedCycleId = null;
+      showToast('已删除题季');
+      await loadAllData();
+      renderCycleList();
+    } catch (err) {
+      alert('删除失败：' + (err.message || err));
+    }
+  }
+
+  $('btnManageCycles').addEventListener('click', openCycleModal);
+
+  $('newCycleForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('newCycleName').value.trim();
+    if (!name) return;
+    const makeCurrent = $('newCycleCurrent').checked;
+    try {
+      if (makeCurrent) await clearCurrentFlag();
+      const { data, error } = await sb.from('speaking_cycles').insert({
+        user_id: state.user.id,
+        name,
+        starts_on: $('newCycleStart').value || null,
+        ends_on: $('newCycleEnd').value || null,
+        is_current: makeCurrent
+      }).select('id').single();
+      if (error) throw error;
+      $('newCycleName').value = '';
+      state.selectedCycleId = data.id;
+      showToast('已创建题季');
+      await loadAllData();
+      renderCycleList();
+    } catch (err) {
+      alert('创建失败：' + (err.message || err));
+    }
+  });
+
+  // JSON Export & Import Modal
+  function openJsonModal() {
+    $('jsonFileInput').value = '';
+    $('jsonPasteInput').value = '';
+    $('overwriteCheck').checked = false;
+    updateOverwriteUI();
+    state.parsedImport = null;
+    updateImportPreview();
+    $('importProgress').classList.add('hidden');
+    $('jsonModal').classList.remove('hidden');
+  }
+  $('btnJson').addEventListener('click', openJsonModal);
+
+  function updateOverwriteUI() {
+    const checked = $('overwriteCheck').checked;
+    $('overwriteBox').classList.toggle('armed', checked);
+    $('overwriteWarn').classList.toggle('hidden', !checked);
+    const btn = $('btnRunImport');
+    btn.classList.toggle('btn-danger', checked);
+    btn.classList.toggle('btn-primary', !checked);
+    btn.textContent = checked ? '确认清空并覆盖导入' : '开始增量导入';
+  }
+  $('overwriteCheck').addEventListener('change', updateOverwriteUI);
+
+  function updateImportPreview() {
+    const p = state.parsedImport;
+    if (!p) {
+      $('jsonPreview').textContent = '尚未解析到有效导入数据。';
+      $('btnRunImport').disabled = true;
+      return;
+    }
+    const cCount = (p.cycles || []).length;
+    const qCount = (p.questions || []).length;
+    const rCount = (p.relations || []).length;
+    $('jsonPreview').innerHTML = `已就绪：<strong>${cCount}</strong> 个题季 · <strong>${qCount}</strong> 道题目 · <strong>${rCount}</strong> 条 Part 2↔3 关联`;
+    $('btnRunImport').disabled = qCount === 0 && cCount === 0;
+  }
+
+  function tryParseImportText(rawText) {
+    const trimmed = (rawText || '').trim();
+    if (!trimmed) {
+      state.parsedImport = null;
+      updateImportPreview();
+      return;
+    }
+    try {
+      const obj = JSON.parse(trimmed);
+      if (!obj || !Array.isArray(obj.cycles) || !Array.isArray(obj.questions)) {
+        throw new Error('JSON 必须包含 cycles 和 questions 数组');
+      }
+      state.parsedImport = obj;
+      updateImportPreview();
+    } catch (err) {
+      state.parsedImport = null;
+      $('jsonPreview').innerHTML = `<span style="color:var(--danger);">解析错误：${escapeHtml(err.message)}</span>`;
+      $('btnRunImport').disabled = true;
+    }
+  }
+
+  $('jsonFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    $('jsonPasteInput').value = text;
+    tryParseImportText(text);
+  });
+
+  $('jsonPasteInput').addEventListener('input', (e) => {
+    tryParseImportText(e.target.value);
+  });
+
+  $('btnExportJson').addEventListener('click', () => {
+    const payload = {
+      schema_version: 1,
+      exported_at: new Date().toISOString(),
+      source_note: 'simon-hub-cloud-export',
+      cycles: state.cycles.map((c) => ({
+        legacy_id: c.id,
+        name: c.name,
+        starts_on: c.starts_on,
+        ends_on: c.ends_on,
+        is_current: Boolean(c.is_current)
+      })),
+      questions: state.questions.map((q) => ({
+        legacy_id: q.id,
+        cycle_legacy_id: q.cycle_id,
+        part: q.part,
+        topic: q.topic,
+        text: q.text,
+        cue_points: Array.isArray(q.cue_points) ? q.cue_points : [],
+        occurrence: q.occurrence,
+        priority: q.priority,
+        status: q.status,
+        sort_order: q.sort_order,
+        teacher_notes: q.teacher_notes || ''
+      })),
+      relations: state.relations.map((r) => ({
+        part2_legacy_id: r.part2_id,
+        part3_legacy_id: r.part3_id
+      }))
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `speaking_bank_cloud_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('已导出云端题库 JSON');
+  });
+
+  $('btnRunImport').addEventListener('click', async () => {
+    const payload = state.parsedImport;
+    if (!payload) return;
+
+    const overwrite = $('overwriteCheck').checked;
+    if (overwrite) {
+      const ok = confirm(
+        '再次确认：你勾选了【覆盖导入】，将清空云端所有现有题季、题目和关联关系，然后导入这 ' +
+        payload.questions.length + ' 道题。\n\n确定继续吗？'
+      );
+      if (!ok) return;
+    }
+
+    const btn = $('btnRunImport');
+    const prog = $('importProgress');
+    btn.disabled = true;
+    prog.classList.remove('hidden');
+
+    try {
+      const uid = state.user.id;
+
+      if (overwrite) {
+        prog.textContent = '正在清空当前云端旧数据…';
+        const r1 = await sb.from('speaking_relations').delete().eq('user_id', uid);
+        if (r1.error) throw r1.error;
+        const r2 = await sb.from('speaking_questions').delete().eq('user_id', uid);
+        if (r2.error) throw r2.error;
+        const r3 = await sb.from('speaking_cycles').delete().eq('user_id', uid);
+        if (r3.error) throw r3.error;
+      }
+
+      // 1. Insert or match cycles
+      prog.textContent = '正在同步题季…';
+      const existingCycles = overwrite ? [] : await fetchAllRows('speaking_cycles', 'created_at', false);
+      const cycleByName = new Map(existingCycles.map((c) => [c.name, c]));
+      let hasCurrentAlready = existingCycles.some((c) => c.is_current);
+      const cycleIdMap = new Map();
+
+      for (const c of payload.cycles) {
+        const legacyId = c.legacy_id || c.id || c.name;
+        const found = cycleByName.get(c.name);
+        if (found) {
+          cycleIdMap.set(legacyId, found.id);
+        } else {
+          const wantCurrent = Boolean(c.is_current) && !hasCurrentAlready;
+          if (wantCurrent) hasCurrentAlready = true;
+          const { data, error } = await sb.from('speaking_cycles').insert({
+            user_id: uid,
+            name: c.name,
+            starts_on: c.starts_on || null,
+            ends_on: c.ends_on || null,
+            is_current: wantCurrent
+          }).select('id').single();
+          if (error) throw error;
+          cycleIdMap.set(legacyId, data.id);
+        }
+      }
+
+      // Fallback cycle if any question references an unlisted cycle
+      let fallbackCycleId = [...cycleIdMap.values()][0] || null;
+      if (!fallbackCycleId) {
+        const { data, error } = await sb.from('speaking_cycles').insert({
+          user_id: uid,
+          name: 'Imported Cycle',
+          is_current: !hasCurrentAlready
+        }).select('id').single();
+        if (error) throw error;
+        fallbackCycleId = data.id;
+      }
+
+      // 2. Batch insert questions (100 rows per chunk)
+      const qIdMap = new Map();
+      const totalQ = payload.questions.length;
+      const CHUNK = 100;
+
+      for (let i = 0; i < totalQ; i += CHUNK) {
+        const slice = payload.questions.slice(i, i + CHUNK);
+        prog.textContent = `正在导入题目 ${Math.min(i + CHUNK, totalQ)} / ${totalQ}…`;
+
+        const rows = slice.map((q, idx) => ({
+          user_id: uid,
+          cycle_id: cycleIdMap.get(q.cycle_legacy_id || q.cycle_id) || fallbackCycleId,
+          part: [1, 2, 3].includes(Number(q.part)) ? Number(q.part) : 1,
+          topic: (q.topic || 'General').trim() || 'General',
+          text: String(q.text || '').trim(),
+          cue_points: Array.isArray(q.cue_points) ? q.cue_points.map(String) : [],
+          occurrence: q.occurrence === 'RETAINED' ? 'RETAINED' : 'NEW',
+          priority: q.priority === 'CORE' ? 'CORE' : 'ADDITIONAL',
+          status: ['DRAFT', 'PUBLISHED', 'ARCHIVED'].includes(q.status) ? q.status : 'PUBLISHED',
+          sort_order: Number.isFinite(Number(q.sort_order)) ? Number(q.sort_order) : (i + idx + 1),
+          teacher_notes: q.teacher_notes ? String(q.teacher_notes) : ''
+        }));
+
+        const { data, error } = await sb.from('speaking_questions').insert(rows).select('id');
+        if (error) throw error;
+        slice.forEach((orig, idx) => {
+          const legacyKey = orig.legacy_id || orig.id;
+          if (legacyKey && data[idx]) {
+            qIdMap.set(legacyKey, data[idx].id);
+          }
+        });
+      }
+
+      // 3. Batch insert relations (200 rows per chunk, deduped)
+      const dedupedRels = [];
+      const seenPairs = new Set();
+      for (const r of (payload.relations || [])) {
+        const p2 = qIdMap.get(r.part2_legacy_id || r.part2_id);
+        const p3 = qIdMap.get(r.part3_legacy_id || r.part3_id);
+        if (!p2 || !p3) continue;
+        const pairKey = p2 + '|' + p3;
+        if (seenPairs.has(pairKey)) continue;
+        seenPairs.add(pairKey);
+        dedupedRels.push({ user_id: uid, part2_id: p2, part3_id: p3 });
+      }
+
+      const REL_CHUNK = 200;
+      for (let i = 0; i < dedupedRels.length; i += REL_CHUNK) {
+        prog.textContent = `正在建立 Part 2↔3 关联 ${Math.min(i + REL_CHUNK, dedupedRels.length)} / ${dedupedRels.length}…`;
+        const slice = dedupedRels.slice(i, i + REL_CHUNK);
+        const { error } = await sb.from('speaking_relations').upsert(slice, {
+          onConflict: 'part2_id,part3_id',
+          ignoreDuplicates: true
+        });
+        if (error) throw error;
+      }
+
+      $('jsonModal').classList.add('hidden');
+      state.selectedCycleId = null;
+      showToast(`导入成功：${totalQ} 道题，${dedupedRels.length} 条关联`);
+      await loadAllData();
+    } catch (err) {
+      prog.textContent = '导入出错：' + (err.message || err);
+      alert('导入失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Print
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  // Auth Events
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = $('authError');
+    const btn = $('btnLoginSubmit');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '正在验证登录…';
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $('loginEmail').value.trim(),
+        password: $('loginPassword').value
+      });
+      if (error) throw error;
+      setSignedInUI(data.user);
+      $('loginPassword').value = '';
+      await loadAllData();
+    } catch (err) {
+      errBox.textContent = '登录失败：' + (err.message || err);
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登录进入题库';
+    }
+  });
+
+  $('btnSignOut').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    state.cycles = [];
+    state.questions = [];
+    state.relations = [];
+    setSignedInUI(null);
+    showToast('已退出登录');
+  });
+
+  // Bootstrap session
+  (async function init() {
+    const { data } = await sb.auth.getSession();
+    const session = data && data.session;
+    if (session && session.user) {
+      setSignedInUI(session.user);
+      await loadAllData();
+    } else {
+      setSignedInUI(null);
+    }
+
+    sb.auth.onAuthStateChange((event, sessionNow) => {
+      if (event === 'SIGNED_OUT') {
+        setSignedInUI(null);
+      } else if (event === 'SIGNED_IN' && sessionNow && sessionNow.user && !state.user) {
+        setSignedInUI(sessionNow.user);
+        loadAllData();
+      }
+    });
+  })();
+})();
+</script>
+</body>
+</html>
