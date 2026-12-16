@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>听力练习错因复盘提交</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #F6F7FB;
+    --surface: #FFFFFF;
+    --border: #E5E7EB;
+    --text-main: #111827;
+    --text-sub: #4B5563;
+    --text-muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --ok-bg: #ECFDF5;
+    --ok-text: #047857;
+    --ok-border: #A7F3D0;
+    --danger: #DC2626;
+    --danger-bg: #FEF2F2;
+    --danger-border: #FECACA;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 16px 14px 40px;
+  }
+
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 20px 18px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+  }
+  .hero-kicker { font-size: 11.5px; opacity: 0.85; letter-spacing: 0.08em; font-weight: 600; }
+  .hero h1 { font-size: 20px; font-weight: 750; margin-top: 4px; }
+  .hero p { font-size: 13px; opacity: 0.92; margin-top: 6px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .hidden { display: none !important; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .field-hint {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  input, textarea {
+    font: inherit;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 400;
+    transition: border-color 0.15s ease;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  .code-pill-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .link-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .seg-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text-sub);
+    padding: 11px 10px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .seg-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .cat-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: #F9FAFB;
+    color: var(--text-sub);
+    padding: 9px 6px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .cat-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .cause-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cause-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #FFFFFF;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 1.45;
+  }
+  .cause-opt.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #1E3A8A;
+    font-weight: 600;
+  }
+  .cause-code {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-top: 1px;
+  }
+  .cause-opt.selected .cause-code {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: #F9FAFB;
+    color: var(--text-sub);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .submit-btn {
+    appearance: none;
+    width: 100%;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .submit-btn:hover:not(:disabled) { background: var(--accent-hover); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .error-box {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+
+  .receipt-card {
+    text-align: center;
+    padding: 32px 20px;
+    align-items: center;
+    gap: 12px;
+  }
+  .receipt-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    font-size: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .receipt-meta {
+    font-size: 13px;
+    color: var(--text-sub);
+    background: #F9FAFB;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    width: 100%;
+    text-align: left;
+  }
+  .secondary-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-size: 14.5px;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-kicker">IELTS LISTENING</div>
+    <h1>课堂听力错因复盘提交</h1>
+    <p>如实记录本次练习中遇到的主要问题，提交后将直接送达老师工作台。</p>
+  </section>
+
+  <!-- Form View -->
+  <form id="checkinForm" class="card">
+    <div id="errBox" class="error-box hidden"></div>
+
+    <!-- Passcode -->
+    <div id="codeAutoRow" class="code-pill-row hidden">
+      <span>✓ 已自动识别课堂口令：<strong id="codeAutoVal"></strong></span>
+      <button class="link-btn" id="btnEditCode" type="button">修改</button>
+    </div>
+    <label class="field" id="codeInputWrap">
+      课堂口令 *
+      <input id="fPasscode" type="text" required minlength="4" maxlength="16" placeholder="请输入老师屏幕上的 4 位口令" autocomplete="off">
+    </label>
+
+    <!-- Student & Task info -->
+    <label class="field">
+      你的姓名 *
+      <input id="fName" type="text" required maxlength="60" placeholder="请输入真实姓名（与班级名单一致）">
+    </label>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <label class="field">
+        班级 *
+        <input id="fClass" type="text" required maxlength="60" placeholder="如 IELTS-L1">
+      </label>
+      <label class="field">
+        Task 编号 *
+        <input id="fTask" type="text" required maxlength="60" placeholder="如 L1C01T01">
+      </label>
+    </div>
+
+    <!-- Has wrong answers -->
+    <div class="field">
+      <span>本次练习是否有错题？*</span>
+      <div class="seg-group" id="wrongSeg">
+        <button class="seg-btn active" type="button" data-val="有错题">有错题</button>
+        <button class="seg-btn" type="button" data-val="全部正确">全部正确</button>
+      </div>
+    </div>
+
+    <!-- Error details (shown when 有错题) -->
+    <div id="errorDetailSection" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;">
+        <label class="field">
+          错题题号
+          <input id="fWrongQ" type="text" maxlength="100" placeholder="如 12, 15, 23">
+        </label>
+        <label class="field">
+          重点复盘题号
+          <input id="fFocusQ" type="text" maxlength="30" placeholder="如 15">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>最主要的问题是什么？*</span>
+        <span class="field-hint">先选大类，再点选最贴近你当时情况的一项</span>
+        <div class="cat-tabs" id="catTabs">
+          <button class="cat-btn active" type="button" data-grp="L">没听清 /<br>没听懂 (L)</button>
+          <button class="cat-btn" type="button" data-grp="S">定位 / 策略 /<br>被干扰 (S)</button>
+          <button class="cat-btn" type="button" data-grp="A">拼写 / 语法 /<br>格式错 (A)</button>
+        </div>
+        <div class="cause-list" id="causeList"></div>
+      </div>
+
+      <label class="field">
+        错误具体情况（简短补充）
+        <textarea id="fExpl" rows="3" maxlength="1000" placeholder="例如：第 15 题听到了关键词，但后面语速太快漏了转折后的答案…"></textarea>
+      </label>
+    </div>
+
+    <!-- Relisten outcome -->
+    <div class="field">
+      <span>重新听录音后的情况</span>
+      <div class="chip-row" id="relistenChips">
+        <button class="chip" type="button" data-val="重听后听懂了">重听后听懂了</button>
+        <button class="chip" type="button" data-val="看原文才懂">看原文才懂</button>
+        <button class="chip" type="button" data-val="还是不太确定">还是不太确定</button>
+        <button class="chip" type="button" data-val="暂未重听">暂未重听</button>
+      </div>
+      <input id="fRelisten" type="text" maxlength="200" placeholder="可点上方快捷选项，或自行填写">
+    </div>
+
+    <button class="submit-btn" id="btnSubmit" type="submit">提交复盘记录</button>
+  </form>
+
+  <!-- Success Receipt View -->
+  <section id="receiptView" class="card receipt-card hidden">
+    <div class="receipt-icon">✓</div>
+    <h2 style="font-size:20px;font-weight:750;">提交成功！</h2>
+    <p style="font-size:14px;color:var(--text-sub);">你的本次听力复盘已安全送达老师工作台。</p>
+    <div class="receipt-meta" id="receiptMeta"></div>
+    <button class="secondary-btn" id="btnAnother" type="button">继续提交下一份 Task</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Public Supabase configuration — student page ONLY calls the passcode-gated write-only RPC
+  const SUPABASE_URL = 'https://kmtrswdbyiozfbgxrubb.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GCOPjR4zKqv5OOGbNn_RiQ_Sjom0bZV';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  // Student-facing plain Chinese descriptions only
+  const CAUSES = {
+    L: [
+      ['L1', '这个词我认识，但听的时候没认出来'],
+      ['L2', '有生词，所以没听懂'],
+      ['L3', '连读/弱读让我没听清'],
+      ['L4', '有些音被吞掉/没发完整，我没听出来'],
+      ['L5', '单词基本都懂，但语速一快就跟不上'],
+      ['L6', '口音让我没听清'],
+      ['L7', '数字、姓名、地名这些没听准'],
+      ['L8', '我走神了 / 注意力断了'],
+      ['L9', '没听到转折、因果等提示词'],
+      ['L10', '听到了提示词，但没理解前后关系']
+    ],
+    S: [
+      ['S1', '我没认出题目和原文其实是同一个意思'],
+      ['S2', '我定位太早了'],
+      ['S3', '我定位太晚了'],
+      ['S4', '我没抓住定位词，所以不知道答案到哪了'],
+      ['S5', '我漏看了题目里的限定词'],
+      ['S6', '我卡在上一题，结果下一题也漏了'],
+      ['S7', '话题已经换了，我还在等前面的内容'],
+      ['S8', '我被干扰信息骗了'],
+      ['S9', '我太早写下一个答案，没继续听后面的修正'],
+      ['S10', '听到了几个可能答案，但没判断出最终答案']
+    ],
+    A: [
+      ['A1', '我听对了，但拼错了'],
+      ['A2', '单复数 / 词形 / 语法写错了'],
+      ['A3', '超字数 / 格式不对'],
+      ['A4', '原来写对了，后来自己改错了'],
+      ['A5', '答案写到了错误的位置']
+    ]
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const newSubId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10));
+
+  let hasWrong = '有错题';
+  let activeGroup = 'L';
+  let selectedCode = '';
+  let selectedLabel = '';
+  let submissionId = newSubId();
+
+  // Read URL params (?code=xxxx&cls=...&task=...)
+  const params = new URLSearchParams(window.location.search);
+  const urlCode = (params.get('code') || '').trim();
+  const urlCls = (params.get('cls') || '').trim();
+  const urlTask = (params.get('task') || '').trim();
+
+  if (urlCode) {
+    $('fPasscode').value = urlCode;
+    $('codeAutoVal').textContent = urlCode;
+    $('codeAutoRow').classList.remove('hidden');
+    $('codeInputWrap').classList.add('hidden');
+  }
+  if (urlCls) $('fClass').value = urlCls;
+  if (urlTask) $('fTask').value = urlTask;
+
+  $('btnEditCode').addEventListener('click', () => {
+    $('codeAutoRow').classList.add('hidden');
+    $('codeInputWrap').classList.remove('hidden');
+    $('fPasscode').focus();
+  });
+
+  function renderCauseOptions() {
+    const list = CAUSES[activeGroup] || [];
+    $('causeList').innerHTML = list.map(([code, label]) => `
+      <div class="cause-opt ${selectedCode === code ? 'selected' : ''}" role="button" tabindex="0" data-code="${code}">
+        <span class="cause-code">${code}</span>
+        <span>${label}</span>
+      </div>
+    `).join('');
+
+    $('causeList').querySelectorAll('.cause-opt').forEach((el) => {
+      const pick = () => {
+        selectedCode = el.dataset.code;
+        const found = list.find((item) => item[0] === selectedCode);
+        selectedLabel = found ? found[1] : '';
+        renderCauseOptions();
+      };
+      el.addEventListener('click', pick);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+      });
+    });
+  }
+
+  $('wrongSeg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    hasWrong = btn.dataset.val;
+    $('wrongSeg').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    $('errorDetailSection').classList.toggle('hidden', hasWrong !== '有错题');
+  });
+
+  $('catTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-btn');
+    if (!btn) return;
+    activeGroup = btn.dataset.grp;
+    $('catTabs').querySelectorAll('.cat-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    if (selectedCode && !selectedCode.startsWith(activeGroup)) {
+      selectedCode = '';
+      selectedLabel = '';
+    }
+    renderCauseOptions();
+  });
+
+  $('relistenChips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    $('relistenChips').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+    $('fRelisten').value = chip.dataset.val;
+  });
+
+  function showError(msg) {
+    const box = $('errBox');
+    box.textContent = msg;
+    box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('checkinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('errBox').classList.add('hidden');
+
+    const passcode = $('fPasscode').value.trim();
+    const studentName = $('fName').value.trim();
+    const className = $('fClass').value.trim();
+    const taskCode = $('fTask').value.trim();
+
+    if (passcode.length < 4) return showError('请输入正确的课堂口令（至少 4 位）。');
+    if (!studentName) return showError('请填写你的姓名。');
+    if (!className) return showError('请填写班级。');
+    if (!taskCode) return showError('请填写 Task 编号。');
+    if (hasWrong === '有错题' && !selectedCode) {
+      return showError('请在 L / S / A 中点选一项最主要的问题原因。');
+    }
+
+    const btn = $('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = '正在安全提交…';
+
+    try {
+      const { data, error } = await sb.rpc('submit_student_listening_record', {
+        p_passcode: passcode,
+        p_student_name: studentName,
+        p_class_name: className,
+        p_task_code: taskCode,
+        p_has_wrong_answers: hasWrong,
+        p_wrong_question_numbers: hasWrong === '有错题' ? $('fWrongQ').value.trim() : '',
+        p_focus_question_number: hasWrong === '有错题' ? $('fFocusQ').value.trim() : '',
+        p_cause_group: hasWrong === '有错题' ? activeGroup : '',
+        p_cause_code: hasWrong === '有错题' ? selectedCode : '',
+        p_cause_label: hasWrong === '有错题' ? selectedLabel : '',
+        p_student_explanation: hasWrong === '有错题' ? $('fExpl').value.trim() : '',
+        p_relisten_outcome: $('fRelisten').value.trim(),
+        p_client_submission_id: submissionId
+      });
+
+      if (error) {
+        if ((error.message || '').includes('CHECKIN_CLOSED_OR_INVALID_PASSCODE') || error.code === '42501') {
+          throw new Error('课堂口令无效，或老师已关闭本次收集通道，请核对屏幕口令后重试。');
+        }
+        throw new Error(error.message || '提交失败，请稍后重试。');
+      }
+
+      const ts = (data && data.submitted_at) ? data.submitted_at : new Date().toLocaleString('zh-CN');
+      $('receiptMeta').innerHTML = `
+        <div><strong>姓名：</strong>${studentName.replace(/</g, '&lt;')}</div>
+        <div><strong>班级 / Task：</strong>${className.replace(/</g, '&lt;')} · ${taskCode.replace(/</g, '&lt;')}</div>
+        <div><strong>提交时间：</strong>${ts}</div>
+      `;
+      $('checkinForm').classList.add('hidden');
+      $('receiptView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      showError(err.message || '网络异常，请稍后重试。');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '提交复盘记录';
+    }
+  });
+
+  $('btnAnother').addEventListener('click', () => {
+    submissionId = newSubId();
+    $('fWrongQ').value = '';
+    $('fFocusQ').value = '';
+    $('fExpl').value = '';
+    $('fRelisten').value = '';
+    $('relistenChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    selectedCode = '';
+    selectedLabel = '';
+    renderCauseOptions();
+    $('receiptView').classList.add('hidden');
+    $('checkinForm').classList.remove('hidden');
+  });
+
+  renderCauseOptions();
+})();
+</script>
+</body>
+</html>

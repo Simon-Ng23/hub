@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>听力错因与课堂工作台 · 云端版</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-hover: #FCFDFD;
+    --surface-muted: #F3F4F6;
+    --border: #E5E7EB;
+    --border-hover: #BFDBFE;
+    --text-main: #111827;
+    --text-sub: #4B5563;
+    --text-muted: #6B7280;
+    --accent: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-soft: #EFF6FF;
+    --ok-bg: #ECFDF5;
+    --ok-text: #047857;
+    --ok-border: #A7F3D0;
+    --warn-bg: #FEF3C7;
+    --warn-text: #92400E;
+    --warn-border: #FDE68A;
+    --danger: #DC2626;
+    --danger-hover: #B91C1C;
+    --danger-soft: #FEF2F2;
+    --danger-border: #FECACA;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+    --radius: 14px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0F172A;
+    --surface: #1E293B;
+    --surface-hover: #243247;
+    --surface-muted: #162032;
+    --border: #334155;
+    --border-hover: #60A5FA;
+    --text-main: #F8FAFC;
+    --text-sub: #CBD5E1;
+    --text-muted: #94A3B8;
+    --accent: #60A5FA;
+    --accent-hover: #3B82F6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --ok-bg: rgba(16, 185, 129, 0.16);
+    --ok-text: #6EE7B7;
+    --ok-border: rgba(16, 185, 129, 0.35);
+    --warn-bg: rgba(245, 158, 11, 0.18);
+    --warn-text: #FCD34D;
+    --warn-border: rgba(245, 158, 11, 0.35);
+    --danger: #F87171;
+    --danger-hover: #EF4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+    --danger-border: rgba(239, 68, 68, 0.35);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-link {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sub);
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .back-link:hover { border-color: var(--border-hover); color: var(--accent); }
+  .brand-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Buttons & Inputs */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--border-hover); background: var(--surface-hover); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #FFFFFF; border-color: transparent; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-danger { background: var(--danger); color: #FFFFFF; border-color: transparent; }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+  .btn-sm { font-size: 12px; padding: 5px 10px; border-radius: 7px; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-sub); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-muted); color: var(--text-main); }
+
+  .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
+  .input, select, textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text-main);
+    font-size: 13.5px;
+  }
+  .input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* Auth */
+  .auth-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+  }
+  .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .pill-danger { background: var(--danger-soft); color: var(--danger); }
+  .pill-muted { background: var(--surface-muted); color: var(--text-sub); }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); }
+
+  .alert {
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .alert-danger { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger); }
+  .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+  .alert-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-text); }
+
+  /* Main layout */
+  main {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 20px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .metric-label { font-size: 12px; color: var(--text-muted); }
+  .metric-val { font-size: 24px; font-weight: 750; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+  /* Nav tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    box-shadow: var(--shadow);
+  }
+  .nav-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { background: var(--surface-muted); color: var(--text-main); }
+  .nav-tab.active { background: var(--accent); color: #FFFFFF; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card-head h2 { font-size: 16px; font-weight: 700; }
+  .card-sub { font-size: 13px; color: var(--text-sub); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+  /* QR Section */
+  .qr-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
+  .qr-preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    text-align: center;
+  }
+  .qr-svg-wrap {
+    background: #FFFFFF;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #E5E7EB;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-svg-wrap svg { display: block; width: 210px; height: 210px; }
+  .url-box {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--text-sub);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    word-break: break-all;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #9CA3AF;
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: #10B981; }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  /* Review & Tables */
+  details.review-item {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    background: var(--bg);
+    margin-bottom: 10px;
+  }
+  details.review-item > summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .review-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .raw-pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    white-space: pre-wrap;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-muted); font-weight: 650; color: var(--text-sub); }
+  tr:last-child td { border-bottom: none; }
+
+  /* Students layout */
+  .student-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+  .student-list { display: flex; flex-direction: column; gap: 6px; max-height: 620px; overflow-y: auto; }
+  .student-btn {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .student-btn:hover { border-color: var(--border-hover); }
+  .student-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+  .task-block {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--bg);
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .insight-box {
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--accent-soft);
+    color: var(--text-main);
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  /* Overwrite Box */
+  .overwrite-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .overwrite-box.armed { border-color: var(--danger-border); background: var(--danger-soft); }
+
+  /* Fullscreen QR Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .qr-projector-modal {
+    background: #FFFFFF;
+    color: #111827;
+    border-radius: 24px;
+    padding: 32px 36px;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-lg);
+  }
+  .qr-projector-modal svg { width: 340px; height: 340px; max-width: 78vw; max-height: 78vw; }
+  .projector-passcode {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #2563EB;
+    background: #EFF6FF;
+    padding: 6px 20px;
+    border-radius: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    background: var(--text-main);
+    color: var(--surface);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (max-width: 860px) {
+    .qr-layout, .student-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-row">
+      <a class="back-link" href="../../index.html">← 返回总导航</a>
+      <div class="brand-title"><span>🎧</span> 听力错因与课堂工作台 · 云端版</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn hidden" id="btnRefresh" type="button">🔄 刷新云端记录</button>
+      <button class="btn" id="themeToggle" type="button" aria-label="切换主题">
+        <span id="themeIcon">🌙</span><span id="themeLabel">深色</span>
+      </button>
+      <button class="btn btn-ghost hidden" id="btnSignOut" type="button">退出登录</button>
+    </div>
+  </div>
+</header>
+
+<!-- Teacher Login Gate -->
+<section id="authView" class="auth-wrap">
+  <form class="auth-card" id="loginForm">
+    <span class="pill pill-ok">🔒 Supabase Auth + RLS 教师独占</span>
+    <div>
+      <h1 style="font-size:20px;font-weight:700;">登录听力错因云端工作台</h1>
+      <p style="font-size:13.5px;color:var(--text-sub);margin-top:6px;">仅限教师本人读写。学生端通过受控口令二维码只写提交，无法读取任何后台数据。</p>
+    </div>
+    <div id="authError" class="alert alert-danger hidden"></div>
+    <label class="field">
+      教师邮箱
+      <input class="input" id="loginEmail" type="email" autocomplete="email" required placeholder="teacher@example.com">
+    </label>
+    <label class="field">
+      密码
+      <input class="input" id="loginPassword" type="password" autocomplete="current-password" required placeholder="输入 Supabase 教师密码">
+    </label>
+    <button class="btn btn-primary" id="btnLoginSubmit" type="submit">登录进入工作台</button>
+  </form>
+</section>
+
+<!-- Main Workspace -->
+<main id="appView" class="hidden">
+  <div id="cdnNotice" class="alert alert-warn hidden"></div>
+  <section class="metrics-grid" id="metricsRow"></section>
+
+  <nav class="nav-tabs" aria-label="工作台模块">
+    <button class="nav-tab active" data-tab="qr" type="button">📱 课堂扫码收集</button>
+    <button class="nav-tab" data-tab="import" type="button">01 导入与录入</button>
+    <button class="nav-tab" data-tab="review" type="button">02 核对与缺交</button>
+    <button class="nav-tab" data-tab="students" type="button">03 学生汇总与反馈</button>
+    <button class="nav-tab" data-tab="taxonomy" type="button">04 错因术语速查</button>
+    <button class="nav-tab" data-tab="export" type="button">05 导出与 JSON 备份</button>
+  </nav>
+
+  <!-- Tab 0: Classroom QR Check-in Control -->
+  <section id="tab-qr" class="tab-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>课堂微信扫码收集通道（彻底替代金数据）</h2>
+          <p class="card-sub">学生扫码免登录直连入库，采用数据库只写口令校验（无任何查询权限），关掉通道或更换口令后旧二维码立即失效。</p>
+        </div>
+        <span id="qrStatusPill" class="pill pill-muted">未配置通道</span>
+      </div>
+
+      <div class="qr-layout">
+        <form id="qrConfigForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:14px;font-weight:650;">收集通道开关</div>
+              <div style="font-size:12.5px;color:var(--text-sub);">上课前开启，下课后可随时关闭防误提交。</div>
+            </div>
+            <label class="switch" aria-label="开启或关闭扫码通道">
+              <input type="checkbox" id="cfgOpen">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="cfgPasscode">当堂收集口令（4–16 位字母或数字）</label>
+            <div style="display:flex;gap:8px;">
+              <input class="input" id="cfgPasscode" required minlength="4" maxlength="16" placeholder="例如 4829">
+              <button class="btn" id="btnGenCode" type="button" style="white-space:nowrap;">🎲 随机 4 位</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              默认班级（扫码自动带入，学生可改）
+              <input class="input" id="cfgClass" placeholder="例如 IELTS-L1">
+            </label>
+            <label class="field">
+              默认 Task 编码（扫码自动带入，学生可改）
+              <input class="input" id="cfgTask" placeholder="例如 L1C01T01">
+            </label>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-primary" id="btnSaveQrCfg" type="submit">保存通道配置并更新二维码</button>
+            <span id="qrCountHint" style="font-size:12.5px;color:var(--text-sub);"></span>
+          </div>
+        </form>
+
+        <div class="qr-preview-box">
+          <div style="font-size:14px;font-weight:650;">教室投屏二维码</div>
+          <div class="qr-svg-wrap" id="qrSvgWrap">
+            <span style="font-size:12.5px;color:#6B7280;">请先设置 4 位口令并保存</span>
+          </div>
+          <div class="url-box" id="qrUrlText">保存配置后自动生成带口令的学生提交链接</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-primary btn-sm" id="btnProjectQr" type="button" disabled>🖥️ 全屏投屏二维码</button>
+            <button class="btn btn-sm" id="btnCopyQrUrl" type="button" disabled>📋 复制学生链接</button>
+            <a class="btn btn-sm" id="btnOpenStudentPage" href="../listening-checkin/index.html" target="_blank" rel="noopener">↗ 新标签预览</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 1: Import & Manual Entry -->
+  <section id="tab-import" class="tab-panel hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>A. 批量导入课堂记录（金数据 .xlsx / .csv）</h2>
+            <p class="card-sub">自动匹配列头并计算 SHA-256 去重指纹，支持分多次累积导入到云端。</p>
+          </div>
+        </div>
+        <label class="field">
+          选择 .xlsx 或 UTF-8 .csv 文件
+          <input class="input" id="recordFileInput" type="file" accept=".xlsx,.csv">
+        </label>
+        <div id="importPreviewBox" style="margin-top:14px;"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>B. 班级名单（缺交核对与身份匹配）</h2>
+              <p class="card-sub">表头包含「班级、姓名」，可选「学生编号」。支持 .xlsx / .csv。</p>
+            </div>
+            <span class="pill pill-muted" id="rosterCountPill">0 人</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="btn">
+              导入名单 .xlsx / .csv
+              <input id="rosterFileInput" type="file" accept=".xlsx,.csv" class="hidden">
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnClearRoster" type="button" style="color:var(--danger);">清空名单</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>C. Task 对应清单（可选 JSON）</h2>
+              <p class="card-sub">兼容原课堂二维码工具导出的 version 1 Task JSON。</p>
+            </div>
+            <span class="pill pill-muted" id="taskCountPill">0 个</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label class="btn">
+              导入 Task 清单 .json
+              <input id="taskFileInput" type="file" accept=".json,application/json" class="hidden">
+            </label>
+            <button class="btn btn-ghost btn-sm" id="btnClearTasks" type="button" style="color:var(--danger);">清空 Task</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-head">
+        <div>
+          <h2>D. 手动录入单条错因记录（纸质复盘册补录）</h2>
+          <p class="card-sub">课上直接补录单名学生的错题与错因，即时写入云端。</p>
+        </div>
+      </div>
+      <form id="manualForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid-3">
+          <label class="field">班级 *<input class="input" id="mClass" required placeholder="如 IELTS-L1"></label>
+          <label class="field">学生姓名 *<input class="input" id="mName" required placeholder="输入姓名"></label>
+          <label class="field">Task 编码 *<input class="input" id="mTask" required placeholder="如 L1C01T01"></label>
+        </div>
+        <div class="grid-3">
+          <label class="field">是否有错题
+            <select id="mHasWrong">
+              <option value="有错题">有错题</option>
+              <option value="全部正确">全部正确</option>
+            </select>
+          </label>
+          <label class="field">错题题号<input class="input" id="mWrongQ" placeholder="如 12, 15, 23"></label>
+          <label class="field">重点复盘题号<input class="input" id="mFocusQ" placeholder="如 15"></label>
+        </div>
+        <div class="grid-2">
+          <label class="field">L/S/A 细分错因（25 项）
+            <select id="mCauseCode"></select>
+          </label>
+          <label class="field">重听录音后的情况
+            <input class="input" id="mRelisten" placeholder="例如：重听后听懂了 / 看原文才明白">
+          </label>
+        </div>
+        <label class="field">错误具体情况 / 教师记录
+          <textarea id="mExpl" rows="2" placeholder="记录学生自述或错因关键细节…"></textarea>
+        </label>
+        <div>
+          <button class="btn btn-primary" type="submit">+ 保存到云端记录</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Tab 2: Review & Missing -->
+  <section id="tab-review" class="tab-panel hidden">
+    <div id="reviewContent"></div>
+  </section>
+
+  <!-- Tab 3: Students & Feedback -->
+  <section id="tab-students" class="tab-panel hidden">
+    <div id="studentsContent"></div>
+  </section>
+
+  <!-- Tab 4: L/S/A 25 Taxonomy Reference -->
+  <section id="tab-taxonomy" class="tab-panel hidden">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>听力错因术语速查（L / S / A 共 25 项）</h2>
+          <p class="card-sub">学生端仅展示通俗白话表述；教师核对与汇总同时对照专业标签与系统维度。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <select id="taxGroupFilter" style="width:auto;min-width:160px;">
+          <option value="ALL">全部大类 (25)</option>
+          <option value="L">L · 听觉识别与理解 (10)</option>
+          <option value="S">S · 解题策略 (10)</option>
+          <option value="A">A · 答案准确性 (5)</option>
+        </select>
+        <input class="input" id="taxSearch" type="search" style="max-width:340px;" placeholder="搜索编码（如 L3）、白话描述或英文术语…">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:70px;">Code</th>
+              <th>学生端表述 (Student-facing)</th>
+              <th>教师专业标签 (Teacher label)</th>
+              <th>系统维度 (Dimension)</th>
+            </tr>
+          </thead>
+          <tbody id="taxTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 5: Export & JSON Backup -->
+  <section id="tab-export" class="tab-panel hidden">
+    <div id="exportContent"></div>
+  </section>
+</main>
+
+<!-- Fullscreen Projector QR Modal -->
+<div id="qrProjectorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <div class="qr-projector-modal">
+    <div style="font-size:14px;font-weight:700;color:#4B5563;">IELTS LISTENING · 课堂错因提交</div>
+    <h2 style="font-size:22px;font-weight:800;">微信扫码填写本次练习复盘</h2>
+    <div id="projectorSvgWrap"></div>
+    <div class="projector-passcode" id="projectorPasscode">----</div>
+    <div id="projectorMeta" style="font-size:15px;color:#4B5563;"></div>
+    <button class="btn" id="btnCloseProjector" type="button" style="background:#111827;color:#FFFFFF;border:none;padding:9px 22px;">关闭投屏</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Public Supabase project configuration (anon/publishable key only — never embed service_role keys or passwords)
+  const SUPABASE_URL = 'https://kmtrswdbyiozfbgxrubb.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GCOPjR4zKqv5OOGbNn_RiQ_Sjom0bZV';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const TAXONOMY = [
+    ['L1','L','这个词我认识，但听的时候没认出来','Spoken-word recognition failure','Auditory perception'],
+    ['L2','L','有生词，所以没听懂','Lexical knowledge gap','Lexical knowledge'],
+    ['L3','L','连读/弱读让我没听清','Connected speech decoding difficulty','Phonological processing'],
+    ['L4','L','有些音被吞掉/没发完整，我没听出来','Reduction/elision perception difficulty','Phonological processing'],
+    ['L5','L','单词基本都懂，但语速一快就跟不上','Online processing speed limitation','Processing speed'],
+    ['L6','L','口音让我没听清','Accent adaptation difficulty','Auditory perception'],
+    ['L7','L','数字、姓名、地名这些没听准','Specific-information decoding difficulty','Detail perception'],
+    ['L8','L','我走神了 / 注意力断了','Attention lapse','Attention'],
+    ['L9','L','没听到转折、因果等提示词','Discourse marker perception failure','Discourse processing'],
+    ['L10','L','听到了提示词，但没理解前后关系','Discourse relation comprehension failure','Discourse processing'],
+    ['S1','S','我没认出题目和原文其实是同一个意思','Paraphrase recognition failure','Semantic mapping'],
+    ['S2','S','我定位太早了','Premature localization','Task strategy'],
+    ['S3','S','我定位太晚了','Delayed localization','Task strategy'],
+    ['S4','S','我没抓住定位词，所以不知道答案到哪了','Localization cue failure','Task strategy'],
+    ['S5','S','我漏看了题目里的限定词','Constraint-processing failure','Question analysis'],
+    ['S6','S','我卡在上一题，结果下一题也漏了','Recovery failure / perseveration','Task management'],
+    ['S7','S','话题已经换了，我还在等前面的内容','Topic-shift tracking failure','Discourse tracking'],
+    ['S8','S','我被干扰信息骗了','Distractor susceptibility','Decision strategy'],
+    ['S9','S','我太早写下一个答案，没继续听后面的修正','Premature answer commitment','Answer verification'],
+    ['S10','S','听到了几个可能答案，但没判断出最终答案','Candidate answer verification failure','Answer verification'],
+    ['A1','A','我听对了，但拼错了','Spelling error','Output accuracy'],
+    ['A2','A','单复数 / 词形 / 语法写错了','Morphosyntactic form error','Output accuracy'],
+    ['A3','A','超字数 / 格式不对','Instruction / format violation','Answer compliance'],
+    ['A4','A','原来写对了，后来自己改错了','Unjustified answer revision','Decision management'],
+    ['A5','A','答案写到了错误的位置','Answer-position error','Output management']
+  ];
+  const TAX_MAP = new Map(TAXONOMY.map((t) => [t[0], t]));
+
+  const FIELD_DEFS = [
+    ['studentName','学生姓名',['学生姓名','姓名','studentName','name']],
+    ['className','班级',['班级','班级名称','className','class']],
+    ['taskCode','扩展属性 / Task 编码',['扩展属性','x_field_1','taskCode','task编码','task代码']],
+    ['hasWrongAnswers','本次是否有错题',['本次练习是否有错题','是否有错题','hasWrongAnswers']],
+    ['wrongQuestionNumbers','错题题号',['本次错题题号','错题题号','wrongQuestionNumbers']],
+    ['focusQuestionNumber','重点复盘题号',['重点复盘题号','focusQuestionNumber']],
+    ['causeGroup','错误原因大类',['错误原因大类','错因大类','causeGroup']],
+    ['causeL','L 细分错因',['L — 听觉识别与理解：细分错因','L—听觉识别与理解：细分错因','L细分错因']],
+    ['causeS','S 细分错因',['S — 解题策略：细分错因','S—解题策略：细分错因','S细分错因']],
+    ['causeA','A 细分错因',['A — 答案准确性：细分错因','A—答案准确性：细分错因','A细分错因']],
+    ['causeCode','错因编码',['错因编码','causeCode']],
+    ['studentExplanation','错误具体情况',['错误具体情况','学生自述','studentExplanation']],
+    ['relistenOutcome','重新听录音后的情况',['重新听录音后的情况','重听结果','relistenOutcome']],
+    ['submittedAt','提交时间',['提交时间','填写时间','submittedAt']],
+    ['studentCode','原表学生编号（仅供核对）',['学生编号','studentCode']]
+  ];
+
+  const state = {
+    user: null,
+    config: null,
+    roster: [],
+    tasks: [],
+    records: [],
+    feedback: {}, // groupKey -> content
+    activeTab: 'qr',
+    reviewFilter: 'issues',
+    classFilter: '',
+    selectedStudent: '',
+    pendingFile: null,
+    selectedSheet: 0,
+    parsedBackup: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const str = (v) => String(v == null ? '' : v).trim();
+  const esc = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const cleanHeader = (s) => str(s).normalize('NFKC').replace(/^\s*\d+\s*[.、．:：]\s*/, '').replace(/[\s—–_\-:：]/g, '').toLowerCase();
+  const keyText = (s) => str(s).normalize('NFKC').replace(/\s+/g, '').toLocaleUpperCase('en-US');
+
+  // Theme
+  const THEME_KEY = 'simon_hub_theme';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+    $('themeLabel').textContent = t === 'dark' ? '浅色' : '深色';
+  }
+  applyTheme(localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  function showToast(msg, ms = 3200) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), ms);
+  }
+
+  function downloadFile(name, content, type = 'text/plain;charset=utf-8') {
+    const blob = content instanceof Blob ? content : new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+
+  function fileSafe(value) {
+    return str(value).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 60) || '未命名';
+  }
+
+  function safeCsvCell(value) {
+    let text = String(value == null ? '' : value);
+    if (/^[\t\r\n ]*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replaceAll('"', '""') + '"';
+  }
+  function csvOutput(rows) {
+    return '\ufeff' + rows.map((row) => row.map(safeCsvCell).join(',')).join('\r\n');
+  }
+
+  // Native RFC-4180 CSV parser (zero external dependency)
+  function parseCsvText(text) {
+    const clean = text.replace(/^\ufeff/, '');
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i], next = clean[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+        else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += ch;
+      }
+    }
+    if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+    return [{
+      name: 'CSV',
+      rows: rows.map((values, idx) => ({ number: idx + 1, values: values.map((v) => str(v)) }))
+    }];
+  }
+
+  async function readWorkbook(file) {
+    const lower = file.name.toLowerCase();
+    if (lower.endsWith('.csv')) {
+      return parseCsvText(await file.text());
+    }
+    if (lower.endsWith('.xlsx')) {
+      if (typeof window.XLSX === 'undefined') {
+        throw new Error('Excel 解析组件（SheetJS CDN）当前未加载，请检查网络或先将文件另存为 UTF-8 CSV 后导入。');
+      }
+      const buf = await file.arrayBuffer();
+      const wb = window.XLSX.read(buf, { type: 'array' });
+      return wb.SheetNames.map((name) => {
+        const ws = wb.Sheets[name];
+        const aoa = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+        return {
+          name,
+          rows: aoa.map((values, idx) => ({ number: idx + 1, values: values.map((v) => str(v)) }))
+        };
+      });
+    }
+    throw new Error('仅支持 .xlsx 或 UTF-8 .csv 文件。');
+  }
+
+  async function sha256(data) {
+    const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : new Uint8Array(data);
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Domain helpers (100% parity with offline workbench)
+  function fieldCandidates(headers, aliases) {
+    const keys = aliases.map(cleanHeader);
+    return headers.flatMap((h, i) => (keys.includes(cleanHeader(h)) ? [i] : []));
+  }
+  function autoMapping(headers, defs = FIELD_DEFS) {
+    return Object.fromEntries(defs.map(([id, , aliases]) => {
+      const found = fieldCandidates(headers, aliases);
+      return [id, found.length === 1 ? found[0] : -1];
+    }));
+  }
+  function detectHeaderRow(sheet, defs = FIELD_DEFS) {
+    let best = { index: 0, score: -1 };
+    sheet.rows.slice(0, 25).forEach((row, i) => {
+      const map = autoMapping(row.values, defs);
+      const score = Object.values(map).filter((v) => v >= 0).length;
+      if (score > best.score) best = { index: i, score };
+    });
+    return best;
+  }
+
+  function makeRosterKey(row) {
+    return JSON.stringify([keyText(row.className), keyText(row.studentName), str(row.studentCode)]);
+  }
+  function fieldsOf(record) {
+    return Object.assign({}, record.fields || {}, record.corrections || {});
+  }
+  function rosterCandidates(className, studentName) {
+    return state.roster.filter((x) => keyText(x.className) === keyText(className) && keyText(x.studentName) === keyText(studentName));
+  }
+  function codeConflict(item) {
+    return !!item.studentCode && state.roster.some((x) => x.id !== item.id && keyText(x.className) === keyText(item.className) && keyText(x.studentCode) === keyText(item.studentCode));
+  }
+  function identity(record) {
+    const f = fieldsOf(record);
+    const candidates = rosterCandidates(f.className, f.studentName);
+    if (record.rosterId) {
+      const selected = state.roster.find((x) => x.id === record.rosterId);
+      if (!selected || keyText(selected.className) !== keyText(f.className)) return { status: 'invalid', item: null };
+      if (codeConflict(selected)) return { status: 'code_conflict', item: null };
+      return { status: selected.studentCode ? 'manual' : 'no_code', item: selected };
+    }
+    if (candidates.length > 1) return { status: 'ambiguous', item: null };
+    if (candidates.length === 1) {
+      const item = candidates[0];
+      if (codeConflict(item)) return { status: 'code_conflict', item: null };
+      if (str(f.studentCode) && item.studentCode && keyText(f.studentCode) !== keyText(item.studentCode)) return { status: 'source_conflict', item: null };
+      return { status: item.studentCode ? 'auto' : 'no_code', item };
+    }
+    return { status: state.roster.some((x) => keyText(x.className) === keyText(f.className)) ? 'unmatched' : 'no_roster', item: null };
+  }
+  function identityText(record) {
+    const map = {
+      auto: '名单唯一匹配', manual: '人工确认', no_code: '名单无编号', ambiguous: '同名待确认',
+      unmatched: '名单未匹配', no_roster: '该班未导入名单', invalid: '关联失效',
+      code_conflict: '名单编号冲突', source_conflict: '原表编号冲突'
+    };
+    return map[identity(record).status] || '未知';
+  }
+  function parseQuestions(input) {
+    const text = str(input).normalize('NFKC');
+    if (!text) return { numbers: [], invalid: false };
+    const normalized = text.toUpperCase()
+      .replace(/(?:QUESTIONS|QUESTION|Q|第|题|号)/g, '')
+      .replace(/[—–~～至]/g, '-')
+      .replace(/\s*-\s*/g, '-')
+      .replace(/[，、；;\/|\s.]+/g, ',');
+    const nums = [];
+    let invalid = false;
+    for (const piece of normalized.split(',').filter(Boolean)) {
+      const range = piece.match(/^(\d+)\s*-\s*(\d+)$/);
+      const single = piece.match(/^\d+$/);
+      if (range) {
+        const a = Number(range[1]), b = Number(range[2]);
+        if (a < 1 || b > 40 || a > b) { invalid = true; continue; }
+        for (let n = a; n <= b; n++) nums.push(n);
+      } else if (single) {
+        const n = Number(piece);
+        if (n < 1 || n > 40) invalid = true; else nums.push(n);
+      } else {
+        invalid = true;
+      }
+    }
+    return { numbers: [...new Set(nums)], invalid: invalid || (!nums.length && !!text) };
+  }
+  function causeInfo(f) {
+    const descriptions = [f.causeL, f.causeS, f.causeA, f.causeCode].map(str).filter(Boolean);
+    const codes = descriptions.map((x) => (x.match(/^\s*([LSA](?:10|[1-9]))(?=\s|[:：、.\-]|$)/i) || [])[1]?.toUpperCase() || '');
+    const code = codes.find(Boolean) || '';
+    const group = (str(f.causeGroup).match(/^\s*([LSA])/i) || [])[1]?.toUpperCase() || (code ? code[0] : '');
+    return { descriptions, codes, code, group };
+  }
+  function allFlags(record) {
+    const f = fieldsOf(record), flags = [], id = identity(record), cause = causeInfo(f);
+    const wrong = parseQuestions(f.wrongQuestionNumbers), focus = parseQuestions(f.focusQuestionNumber);
+    if (!str(f.studentName)) flags.push('姓名为空');
+    if (!str(f.className)) flags.push('班级为空');
+    if (!str(f.taskCode)) flags.push('扩展属性 / Task 为空');
+    if (id.status === 'ambiguous') flags.push('名单同班同名，须逐条确认身份');
+    if (id.status === 'unmatched') flags.push('姓名未匹配名单，须人工确认');
+    if (id.status === 'invalid') flags.push('人工关联已失效，须重新确认');
+    if (id.status === 'code_conflict') flags.push('同班学生编号冲突，须更正名单');
+    if (id.status === 'source_conflict') flags.push('原表编号与名单编号不一致，须人工确认身份');
+    if (id.status === 'no_code') flags.push('名单缺少稳定学生编号');
+    const task = state.tasks.find((x) => keyText(x.code) === keyText(f.taskCode));
+    if (task && keyText(task.className) !== keyText(f.className)) flags.push('Task 清单与班级不一致');
+    const pattern = str(f.taskCode).match(/^([A-Za-z0-9]+)C(\d{2,3})T(\d{2,3})$/i);
+    if (pattern && keyText(pattern[1]) !== keyText(f.className)) flags.push('Task 编码中的班级与记录不一致');
+    if (state.tasks.length && str(f.taskCode) && !task) flags.push('Task 未在清单中找到');
+    if (wrong.invalid) flags.push('错题题号异常（应为 1–40 的题号）');
+    if (focus.invalid) flags.push('重点复盘题号异常（应为 1–40 的题号）');
+    if (focus.numbers.length && wrong.numbers.length && focus.numbers.some((n) => !wrong.numbers.includes(n))) flags.push('重点复盘题号不在错题题号中');
+    const status = str(f.hasWrongAnswers);
+    if (status && !/^(有错题|有|是|全部正确|全对|无错题|没有错题|否|无)$/i.test(status)) flags.push('错题状态待确认');
+    if (!status) flags.push('错题状态为空');
+    if (/^(有错题|有|是)$/i.test(status) && (!str(f.wrongQuestionNumbers) || !cause.group)) flags.push('错题信息不完整');
+    if (/^(有错题|有|是)$/i.test(status) && !str(f.studentExplanation)) flags.push('学生自述为空');
+    if (/^(有错题|有|是)$/i.test(status) && !cause.descriptions.length) flags.push('细分错因为空');
+    if (/^(全部正确|全对|无错题|没有错题|否|无)$/i.test(status) && (str(f.wrongQuestionNumbers) || str(f.focusQuestionNumber) || cause.descriptions.length)) flags.push('全部正确但填写了错题信息');
+    if (cause.group && cause.code && !cause.code.startsWith(cause.group)) flags.push('错因大类与细分编码不一致');
+    if (str(f.studentName) && str(f.className) && str(f.taskCode)) {
+      const dupCount = state.records.filter((other) => {
+        if (other.excluded) return false;
+        const x = fieldsOf(other), otherId = identity(other);
+        const sameStudent = id.item && otherId.item ? id.item.id === otherId.item.id : keyText(x.studentName) === keyText(f.studentName);
+        return sameStudent && keyText(x.className) === keyText(f.className) && keyText(x.taskCode) === keyText(f.taskCode);
+      }).length;
+      if (dupCount > 1) flags.push('同班同名同 Task 重复提交，须核对');
+    }
+    return [...new Set(flags)];
+  }
+  function groupKey(record) {
+    const f = fieldsOf(record), id = identity(record), classKey = keyText(f.className);
+    if (['ambiguous', 'code_conflict', 'source_conflict', 'invalid'].includes(id.status)) return 'unresolved:' + record.id;
+    const name = keyText(id.item?.studentName || f.studentName);
+    const sameName = rosterCandidates(f.className, id.item?.studentName || f.studentName);
+    return JSON.stringify([classKey, name, sameName.length > 1 ? (id.item?.id || record.id) : '']);
+  }
+  function studentGroups() {
+    const groups = new Map();
+    for (const record of state.records.filter((x) => !x.excluded)) {
+      const f = fieldsOf(record), id = identity(record), key = groupKey(record);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          className: str(f.className),
+          name: str(id.item?.studentName || f.studentName) || '姓名待核对',
+          code: id.item?.studentCode || '',
+          records: []
+        });
+      }
+      groups.get(key).records.push(record);
+    }
+    return [...groups.values()].sort((a, b) => (a.className + a.name).localeCompare(b.className + b.name, 'zh-CN'));
+  }
+  function missingRows() {
+    if (!state.roster.length) return [];
+    const tasks = new Map();
+    for (const r of state.records.filter((x) => !x.excluded)) {
+      const f = fieldsOf(r);
+      if (str(f.className) && str(f.taskCode)) {
+        tasks.set(JSON.stringify([keyText(f.className), keyText(f.taskCode)]), { className: str(f.className), taskCode: str(f.taskCode) });
+      }
+    }
+    const missing = [];
+    for (const t of tasks.values()) {
+      for (const student of state.roster.filter((x) => keyText(x.className) === keyText(t.className))) {
+        const same = state.records.filter((r) => {
+          const f = fieldsOf(r);
+          return !r.excluded && keyText(f.className) === keyText(t.className) && keyText(f.taskCode) === keyText(t.taskCode);
+        });
+        if (same.some((r) => identity(r).item?.id === student.id)) continue;
+        const uncertain = same.some((r) => {
+          const f = fieldsOf(r), id = identity(r);
+          return !id.item && keyText(f.studentName) === keyText(student.studentName);
+        });
+        missing.push({ ...t, studentName: student.studentName, studentCode: student.studentCode || '', status: uncertain ? '身份待核对' : '未收到提交' });
+      }
+    }
+    return missing;
+  }
+  function taskLabel(code) {
+    return state.tasks.find((t) => keyText(t.code) === keyText(code))?.label || '';
+  }
+  function groupInsight(group) {
+    const byCode = new Map(), taskCauses = new Map();
+    for (const r of group.records) {
+      const f = fieldsOf(r), task = keyText(f.taskCode) || '(待核对)', cause = causeInfo(f);
+      if (cause.code) {
+        if (!byCode.has(cause.code)) byCode.set(cause.code, new Set());
+        byCode.get(cause.code).add(task);
+        if (!taskCauses.has(task)) taskCauses.set(task, new Set());
+        taskCauses.get(task).add(cause.code);
+      }
+    }
+    const common = [...byCode].filter(([, tasks]) => tasks.size >= 2).map(([code, tasks]) => `${code}（${tasks.size} 个 Task）`);
+    const changes = taskCauses.size > 1 ? [...taskCauses].map(([task, codes]) => `${task}: ${[...codes].join('、')}`).join('；') : '';
+    return { common, changes };
+  }
+  function normalizedRecord(record) {
+    const f = fieldsOf(record), id = identity(record), cause = causeInfo(f);
+    const task = state.tasks.find((t) => keyText(t.code) === keyText(f.taskCode));
+    return {
+      recordId: record.id,
+      sourceFingerprint: record.fingerprint,
+      source: record.sources?.[0]?.fileName === 'student_qr' ? 'student_qr' : 'student_self_report',
+      className: str(f.className),
+      studentName: str(id.item?.studentName || f.studentName),
+      studentCode: id.item?.studentCode || '',
+      identityStatus: id.status,
+      sessionNumber: task?.sessionNumber ?? '',
+      taskCode: str(f.taskCode),
+      taskLabel: task?.label || '',
+      hasWrongAnswers: str(f.hasWrongAnswers),
+      wrongQuestionNumbers: str(f.wrongQuestionNumbers),
+      focusQuestionNumber: str(f.focusQuestionNumber),
+      causeGroup: cause.group || str(f.causeGroup),
+      causeCode: cause.code,
+      studentExplanation: str(f.studentExplanation),
+      relistenOutcome: str(f.relistenOutcome),
+      submittedAt: str(f.submittedAt),
+      reviewFlags: allFlags(record),
+      reviewed: !!record.reviewed,
+      excludedFromSummary: !!record.excluded,
+      corrections: record.corrections || {},
+      sources: record.sources || [],
+      raw: { headers: record.headers || [], cells: record.cells || [] }
+    };
+  }
+
+  // Supabase Pagination & Loaders
+  async function fetchAllRows(table, orderCol, ascending = true) {
+    const pageSize = 1000;
+    let from = 0, all = [];
+    while (true) {
+      let q = sb.from(table).select('*').range(from, from + pageSize - 1);
+      if (orderCol) q = q.order(orderCol, { ascending });
+      const { data, error } = await q;
+      if (error) throw error;
+      if (!data || !data.length) break;
+      all = all.concat(data);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+    return all;
+  }
+
+  function dbRecordToLocal(row) {
+    return {
+      dbId: row.id,
+      id: row.record_key,
+      fingerprint: row.fingerprint || row.record_key,
+      headers: Array.isArray(row.raw_headers) ? row.raw_headers : [],
+      cells: Array.isArray(row.raw_cells) ? row.raw_cells : [],
+      fields: row.fields || {},
+      corrections: row.corrections || {},
+      sources: Array.isArray(row.sources) ? row.sources : [],
+      reviewed: Boolean(row.reviewed),
+      excluded: Boolean(row.excluded),
+      rosterId: row.roster_key || ''
+    };
+  }
+
+  function localRecordToDb(rec) {
+    const f = fieldsOf(rec), c = causeInfo(f);
+    return {
+      user_id: state.user.id,
+      record_key: rec.id,
+      fingerprint: rec.fingerprint || rec.id,
+      class_name: str(f.className),
+      student_name: str(f.studentName),
+      task_code: str(f.taskCode),
+      roster_key: rec.rosterId || '',
+      cause_group: c.group,
+      cause_code: c.code,
+      reviewed: Boolean(rec.reviewed),
+      excluded: Boolean(rec.excluded),
+      fields: rec.fields || {},
+      corrections: rec.corrections || {},
+      sources: rec.sources || [],
+      raw_headers: rec.headers || [],
+      raw_cells: rec.cells || [],
+      submitted_at: str(f.submittedAt)
+    };
+  }
+
+  async function loadAllData() {
+    try {
+      const [cfgRes, rosterRows, taskRows, recordRows, fbRows] = await Promise.all([
+        sb.from('listening_checkin_config').select('*').eq('user_id', state.user.id).maybeSingle(),
+        fetchAllRows('listening_roster', 'created_at', true),
+        fetchAllRows('listening_tasks', 'created_at', true),
+        fetchAllRows('listening_records', 'created_at', false),
+        fetchAllRows('listening_feedback', 'updated_at', false)
+      ]);
+      if (cfgRes.error) throw cfgRes.error;
+      state.config = cfgRes.data || null;
+      state.roster = rosterRows.map((r) => ({
+        dbId: r.id,
+        id: r.roster_key,
+        className: r.class_name,
+        studentName: r.student_name,
+        studentCode: r.student_code || ''
+      }));
+      state.tasks = taskRows.map((t) => ({
+        dbId: t.id,
+        code: t.code,
+        className: t.class_name,
+        label: t.label,
+        sessionNumber: t.session_number || '',
+        taskNumber: t.task_number || ''
+      }));
+      state.records = recordRows.map(dbRecordToLocal);
+      state.feedback = {};
+      for (const fb of fbRows) state.feedback[fb.group_key] = fb.content || '';
+
+      renderAll();
+    } catch (err) {
+      showToast('云端数据加载失败：' + (err.message || err), 5000);
+    }
+  }
+
+  // Rendering
+  function renderMetrics() {
+    const groups = studentGroups();
+    const flagged = state.records.filter((r) => !r.excluded && allFlags(r).length).length;
+    const qrCount = state.records.filter((r) => (r.sources || []).some((s) => s.fileName === 'student_qr')).length;
+    const tasks = new Set(state.records.filter((r) => !r.excluded).map((r) => keyText(fieldsOf(r).taskCode)).filter(Boolean));
+    $('metricsRow').innerHTML = `
+      <div class="metric-card"><div class="metric-label">云端错因记录</div><div class="metric-val">${state.records.length}</div><div class="metric-sub">其中扫码直连 ${qrCount} 条</div></div>
+      <div class="metric-card"><div class="metric-label">覆盖学生</div><div class="metric-val">${groups.length}</div><div class="metric-sub">已导入名单 ${state.roster.length} 人</div></div>
+      <div class="metric-card"><div class="metric-label">课堂 Task</div><div class="metric-val">${tasks.size}</div><div class="metric-sub">清单已登记 ${state.tasks.length} 个</div></div>
+      <div class="metric-card"><div class="metric-label">待核对条目</div><div class="metric-val" style="color:${flagged ? 'var(--danger)' : 'var(--ok-text)'};">${flagged}</div><div class="metric-sub">缺交项 ${missingRows().length} 条</div></div>
+    `;
+    $('rosterCountPill').textContent = `${state.roster.length} 人`;
+    $('taskCountPill').textContent = `${state.tasks.length} 个`;
+    $('qrCountHint').textContent = `当前云端已通过扫码收到 ${qrCount} 条提交`;
+  }
+
+  function buildStudentCheckinUrl(passcode, cls, task) {
+    const url = new URL('../listening-checkin/index.html', window.location.href);
+    if (passcode) url.searchParams.set('code', passcode);
+    if (cls) url.searchParams.set('cls', cls);
+    if (task) url.searchParams.set('task', task);
+    return url.toString();
+  }
+
+  function makeQrSvg(text) {
+    if (typeof window.qrcode !== 'function') {
+      return '<div style="padding:16px;font-size:12.5px;color:#6B7280;">二维码脚本暂未加载，请直接复制下方链接发给学生。</div>';
+    }
+    const qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  }
+
+  function renderQrPanel() {
+    const cfg = state.config;
+    if (cfg) {
+      $('cfgOpen').checked = Boolean(cfg.is_open);
+      $('cfgPasscode').value = cfg.passcode || '';
+      $('cfgClass').value = cfg.default_class_name || '';
+      $('cfgTask').value = cfg.default_task_code || '';
+      const pill = $('qrStatusPill');
+      pill.textContent = cfg.is_open ? '🟢 扫码通道已开启' : '⚪ 扫码通道已关闭';
+      pill.className = 'pill ' + (cfg.is_open ? 'pill-ok' : 'pill-muted');
+
+      const url = buildStudentCheckinUrl(cfg.passcode, cfg.default_class_name, cfg.default_task_code);
+      const svg = makeQrSvg(url);
+      $('qrSvgWrap').innerHTML = svg;
+      $('qrUrlText').textContent = url;
+      $('btnProjectQr').disabled = false;
+      $('btnCopyQrUrl').disabled = false;
+      $('btnOpenStudentPage').href = url;
+
+      $('projectorSvgWrap').innerHTML = svg;
+      $('projectorPasscode').textContent = '口令：' + cfg.passcode;
+      $('projectorMeta').textContent = [
+        cfg.default_class_name ? '班级：' + cfg.default_class_name : '',
+        cfg.default_task_code ? 'Task：' + cfg.default_task_code : ''
+      ].filter(Boolean).join('  ·  ') || '微信扫一扫即可填写本次听力复盘';
+    } else {
+      $('qrStatusPill').textContent = '未配置通道';
+      $('qrStatusPill').className = 'pill pill-warn';
+      $('btnProjectQr').disabled = true;
+      $('btnCopyQrUrl').disabled = true;
+    }
+  }
+
+  function renderImportPreview() {
+    const box = $('importPreviewBox');
+    if (!state.pendingFile) { box.innerHTML = ''; return; }
+    const sheet = state.pendingFile.sheets[state.selectedSheet];
+    const header = detectHeaderRow(sheet);
+    const headers = sheet.rows[header.index]?.values || [];
+    const mapping = autoMapping(headers);
+    box.innerHTML = `
+      <div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:13.5px;font-weight:650;">确认导入：${esc(state.pendingFile.name)}</div>
+        <label class="field">工作表
+          <select id="sheetSelect">${state.pendingFile.sheets.map((s, i) => `<option value="${i}" ${i === state.selectedSheet ? 'selected' : ''}>${esc(s.name)} (${s.rows.length} 行)</option>`).join('')}</select>
+        </label>
+        <div class="edit-grid">
+          ${FIELD_DEFS.map(([id, label]) => `
+            <label class="field">${esc(label)}
+              <select data-map="${esc(id)}">
+                <option value="-1">未匹配</option>
+                ${headers.map((h, i) => `<option value="${i}" ${i === mapping[id] ? 'selected' : ''}>${esc(h || '第 ' + (i + 1) + ' 列')}</option>`).join('')}
+              </select>
+            </label>
+          `).join('')}
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="btnConfirmImportRecords" type="button">确认并累积导入到云端</button>
+          <button class="btn" id="btnCancelImportRecords" type="button">取消</button>
+        </div>
+      </div>
+    `;
+    $('sheetSelect').addEventListener('change', (e) => {
+      state.selectedSheet = Number(e.target.value);
+      renderImportPreview();
+    });
+    $('btnCancelImportRecords').addEventListener('click', () => {
+      state.pendingFile = null;
+      $('recordFileInput').value = '';
+      renderImportPreview();
+    });
+    $('btnConfirmImportRecords').addEventListener('click', runImportRecordFile);
+  }
+
+  function renderReview() {
+    const flagged = state.records.filter((r) => !r.excluded && allFlags(r).length);
+    const visible = state.records.filter((r) => state.reviewFilter === 'all' || (!r.excluded && allFlags(r).length));
+    const missing = missingRows();
+    const rosterConflicts = state.roster.filter((x) => rosterCandidates(x.className, x.studentName).length > 1 || codeConflict(x));
+    const withoutRoster = [...new Set(state.records.map((r) => str(fieldsOf(r).className)).filter((n) => n && !state.roster.some((x) => keyText(x.className) === keyText(n))))];
+
+    const recordHtml = visible.map((r) => {
+      const f = fieldsOf(r), flags = allFlags(r);
+      const isQr = (r.sources || []).some((s) => s.fileName === 'student_qr');
+      const rosterOpts = state.roster
+        .filter((x) => keyText(x.className) === keyText(f.className))
+        .map((x) => `<option value="${esc(x.id)}" ${r.rosterId === x.id ? 'selected' : ''} ${codeConflict(x) ? 'disabled' : ''}>${esc(x.studentName)} · ${esc(x.studentCode || '无编号')}</option>`)
+        .join('');
+      const editInputs = [
+        ['studentName','学生姓名'], ['className','班级'], ['taskCode','Task 编码'],
+        ['hasWrongAnswers','是否有错题'], ['wrongQuestionNumbers','错题题号'], ['focusQuestionNumber','重点复盘题号'],
+        ['causeGroup','错因大类 (L/S/A)'], ['causeCode','错因编码 (如 L3)'], ['relistenOutcome','重听结果']
+      ];
+      const rawText = (r.headers || []).map((h, i) => `${h || '列' + (i + 1)}：${(r.cells || [])[i] ?? ''}`).join('\n');
+      return `
+        <details class="review-item" data-rec="${esc(r.id)}">
+          <summary>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong>${esc(f.className || '班级待补')} · ${esc(f.studentName || '姓名待补')}</strong>
+              <span class="pill pill-muted">${esc(f.taskCode || 'Task 待补')}</span>
+              ${isQr ? '<span class="pill pill-accent">📱 扫码直连</span>' : ''}
+              <span class="pill ${r.excluded ? 'pill-muted' : flags.length ? 'pill-danger' : 'pill-ok'}">${r.excluded ? '已排除汇总' : flags.length ? flags.length + ' 项待核对' : '正常'}</span>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">${esc(identityText(r))} · ${esc(f.submittedAt || '')}</span>
+          </summary>
+          <div class="review-body">
+            ${flags.length ? `<div class="alert alert-danger">${esc(flags.join('；'))}</div>` : '<div class="alert alert-ok">未发现系统异常提示。</div>'}
+            <div class="edit-grid">
+              ${editInputs.map(([k, lbl]) => `<label class="field">${esc(lbl)}<input class="input" data-edit="${esc(k)}" value="${esc(f[k] || '')}"></label>`).join('')}
+              <label class="field">名单身份关联
+                <select data-edit="rosterId"><option value="">自动匹配 / 不指定</option>${rosterOpts}</select>
+              </label>
+            </div>
+            <label class="field">学生自述 / 具体情况
+              <textarea data-edit="studentExplanation" rows="2">${esc(f.studentExplanation || '')}</textarea>
+            </label>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-edit="reviewed" ${r.reviewed ? 'checked' : ''}> 已人工查看</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-edit="excluded" ${r.excluded ? 'checked' : ''}> 从汇总排除（保留原始记录）</label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary btn-sm" type="button" data-save-rec="${esc(r.id)}">保存核对到云端</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-del-rec="${esc(r.id)}" style="color:var(--danger);">删除此记录</button>
+              </div>
+              <span style="font-size:12px;color:var(--text-muted);">来源：${esc((r.sources || []).map((s) => `${s.fileName} (${s.sheet} #${s.row})`).join('；'))}</span>
+            </div>
+            ${rawText ? `<details><summary style="font-size:12.5px;color:var(--text-sub);cursor:pointer;">查看只读原始行</summary><pre class="raw-pre" style="margin-top:8px;">${esc(rawText)}</pre></details>` : ''}
+          </div>
+        </details>
+      `;
+    }).join('');
+
+    $('reviewContent').innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>记录核对 <span class="pill ${flagged.length ? 'pill-danger' : 'pill-ok'}" style="margin-left:6px;">${flagged.length} 条待核对</span></h2>
+            <p class="card-sub">教师修正仅写入 corrections 层，原始提交数据永远保留。</p>
+          </div>
+          <select id="reviewFilterSelect" style="width:auto;min-width:180px;">
+            <option value="issues" ${state.reviewFilter === 'issues' ? 'selected' : ''}>仅显示待核对</option>
+            <option value="all" ${state.reviewFilter === 'all' ? 'selected' : ''}>全部记录 (${state.records.length})</option>
+          </select>
+        </div>
+        ${rosterConflicts.length ? `<div class="alert alert-warn" style="margin-bottom:12px;">名单存在 ${rosterConflicts.length} 条同名或编号冲突，请在下方逐条手动确认身份或更正名单。</div>` : ''}
+        ${recordHtml || '<p style="font-size:13.5px;color:var(--text-muted);padding:12px 0;">当前筛选下暂无记录。</p>'}
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
+            <h2>缺交核对</h2>
+            <p class="card-sub">仅对已导入名单且已有提交记录的班级与 Task 核对缺交。</p>
+          </div>
+          <span class="pill pill-muted">${state.roster.length ? missing.length + ' 项待跟进' : '未导入名单'}</span>
+        </div>
+        ${withoutRoster.length ? `<div class="alert alert-warn" style="margin-bottom:12px;">以下班级未导入名单，暂不统计缺交：${esc(withoutRoster.join('、'))}</div>` : ''}
+        ${state.roster.length ? (missing.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>班级</th><th>Task</th><th>学生姓名</th><th>学生编号</th><th>状态</th></tr></thead>
+              <tbody>${missing.map((m) => `<tr><td>${esc(m.className)}</td><td>${esc(m.taskCode)}</td><td>${esc(m.studentName)}</td><td>${esc(m.studentCode || '—')}</td><td><span class="pill pill-warn">${esc(m.status)}</span></td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        ` : '<p style="font-size:13.5px;color:var(--ok-text);">已有名单的班级当前无缺交项。</p>') : '<p style="font-size:13.5px;color:var(--text-muted);">在「01 导入与录入」导入班级名单后即可自动识别缺交。</p>'}
+      </div>
+    `;
+
+    $('reviewFilterSelect').addEventListener('change', (e) => {
+      state.reviewFilter = e.target.value;
+      renderReview();
+    });
+    $('reviewContent').querySelectorAll('[data-save-rec]').forEach((btn) => {
+      btn.addEventListener('click', () => saveReviewRecord(btn.dataset.saveRec));
+    });
+    $('reviewContent').querySelectorAll('[data-del-rec]').forEach((btn) => {
+      btn.addEventListener('click', () => deleteRecord(btn.dataset.delRec));
+    });
+  }
+
+  function renderStudents() {
+    const allGroups = studentGroups();
+    const classes = [...new Set(allGroups.map((g) => g.className).filter(Boolean))].sort();
+    const groups = state.classFilter ? allGroups.filter((g) => g.className === state.classFilter) : allGroups;
+
+    if (!allGroups.length) {
+      $('studentsContent').innerHTML = '<div class="card"><p style="color:var(--text-muted);">收到学生扫码提交或导入课堂记录后，这里会自动按学生汇总跨 Task 错因与反馈。</p></div>';
+      return;
+    }
+    if (!groups.some((g) => g.key === state.selectedStudent)) {
+      state.selectedStudent = groups[0] ? groups[0].key : '';
+    }
+    const current = groups.find((g) => g.key === state.selectedStudent);
+
+    $('studentsContent').innerHTML = `
+      <div class="student-layout">
+        <aside class="card" style="padding:14px;">
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:14.5px;">学生列表 (${groups.length})</strong>
+            </div>
+            <select id="stuClassFilter">
+              <option value="">全部班级 (${allGroups.length})</option>
+              ${classes.map((c) => `<option value="${esc(c)}" ${state.classFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="student-list">
+            ${groups.map((g) => `
+              <button class="student-btn ${current && g.key === current.key ? 'active' : ''}" type="button" data-sel-stu="${esc(g.key)}">
+                <strong style="font-size:14px;">${esc(g.name)}</strong>
+                <span style="font-size:12px;color:var(--text-sub);">${esc(g.className || '班级待补')} · ${g.records.length} 条记录${g.code ? ' · ' + esc(g.code) : ''}</span>
+              </button>
+            `).join('')}
+          </div>
+        </aside>
+
+        <article class="card">
+          ${current ? (() => {
+            const insight = groupInsight(current);
+            const fbVal = state.feedback[current.key] || '';
+            return `
+              <div class="card-head">
+                <div>
+                  <h2>${esc(current.name)} <span style="font-size:13px;font-weight:500;color:var(--text-sub);">· ${esc(current.className || '班级待核对')}${current.code ? ' · ' + esc(current.code) : ''}</span></h2>
+                </div>
+                <button class="btn btn-sm" id="btnPackOne" type="button">⬇ 导出该生 AI 资料包 (.md)</button>
+              </div>
+              ${current.records.map((r) => {
+                const f = fieldsOf(r), c = causeInfo(f), tax = TAX_MAP.get(c.code);
+                return `
+                  <div class="task-block">
+                    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <strong>${esc(f.taskCode || 'Task 待补')} ${esc(taskLabel(f.taskCode))}</strong>
+                      <span style="font-size:12px;color:var(--text-muted);">${esc(f.submittedAt || '')}</span>
+                    </div>
+                    <div>错题：<strong>${esc(f.wrongQuestionNumbers || '未填写')}</strong> · 重点题：<strong>${esc(f.focusQuestionNumber || '未填写')}</strong></div>
+                    <div>错因：${c.code ? `<span class="pill pill-accent">${esc(c.code)}</span>` : ''} ${esc(c.descriptions.join('；') || f.causeGroup || '未填写')}${tax ? ` <span style="font-size:12px;color:var(--text-muted);">(${esc(tax[3])})</span>` : ''}</div>
+                    <div>自述：${esc(f.studentExplanation || '未填写')}</div>
+                    <div>重听：${esc(f.relistenOutcome || '未填写')}</div>
+                  </div>
+                `;
+              }).join('')}
+              <div class="insight-box">
+                <strong>跨 Task 错因观察</strong><br>
+                ${insight.common.length ? '重复出现错因：<strong>' + esc(insight.common.join('、')) + '</strong>' : '目前未在两个不同 Task 中重复出现同一错因编码。'}
+                ${insight.changes ? '<br>各 Task 错因：' + esc(insight.changes) : ''}
+              </div>
+              <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+                <label class="field" style="font-size:14px;">个人中文反馈（云端保存）
+                  <textarea id="feedbackInput" rows="5" placeholder="将 AI 润色或教师审阅后的中文反馈粘贴到此处…">${esc(fbVal)}</textarea>
+                </label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="btnSaveFeedback" type="button">保存反馈到云端</button>
+                  <button class="btn btn-sm" id="btnExportOneFb" type="button">⬇ 导出该生反馈 (.md)</button>
+                </div>
+              </div>
+            `;
+          })() : '<p style="color:var(--text-muted);">请选择左侧学生查看详情。</p>'}
+        </article>
+      </div>
+    `;
+
+    $('stuClassFilter').addEventListener('change', (e) => {
+      state.classFilter = e.target.value;
+      renderStudents();
+    });
+    $('studentsContent').querySelectorAll('[data-sel-stu]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedStudent = btn.dataset.selStu;
+        renderStudents();
+      });
+    });
+    if ($('btnPackOne')) {
+      $('btnPackOne').addEventListener('click', () => {
+        downloadFile(`${fileSafe(current.name)}_AI反馈资料包.md`, buildAiPack([current]));
+      });
+      $('btnExportOneFb').addEventListener('click', () => {
+        downloadFile(`${fileSafe(current.name)}_课堂反馈.md`, buildFeedbackDoc([current], false));
+      });
+      $('btnSaveFeedback').addEventListener('click', () => saveFeedbackToCloud(current));
+    }
+  }
+
+  function renderTaxonomy() {
+    const grp = $('taxGroupFilter').value;
+    const kw = $('taxSearch').value.trim().toLowerCase();
+    const rows = TAXONOMY.filter((t) => {
+      if (grp !== 'ALL' && t[1] !== grp) return false;
+      if (kw && !t.join(' ').toLowerCase().includes(kw)) return false;
+      return true;
+    });
+    $('taxTableBody').innerHTML = rows.map((t) => `
+      <tr>
+        <td><span class="pill pill-accent">${esc(t[0])}</span></td>
+        <td>${esc(t[2])}</td>
+        <td><strong>${esc(t[3])}</strong></td>
+        <td style="color:var(--text-sub);">${esc(t[4])}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" style="color:var(--text-muted);">未匹配到错因项。</td></tr>';
+  }
+
+  function renderExport() {
+    $('exportContent').innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><div><h2>教学反馈与报表导出</h2><p class="card-sub">一键生成 AI 资料包、汇总 Excel 及 Listening System 中间格式。</p></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-primary" id="expPackAll" type="button">⬇ 导出全部学生 AI 反馈资料包 (.md)</button>
+            <button class="btn" id="expFbAll" type="button">⬇ 导出全部学生反馈文档 (.md)</button>
+            <button class="btn" id="expXlsx" type="button">⬇ 导出三工作表汇总 Excel (.xlsx)</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="expInterJson" type="button">中间格式 JSON</button>
+              <button class="btn btn-sm" id="expInterCsv" type="button">中间格式 CSV</button>
+              <button class="btn btn-sm" id="expBackupJson" type="button">⬇ 导出云端完整备份 JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><h2>JSON 备份导入（兼容旧版离线工作台）</h2><p class="card-sub">支持导入旧版「听力课堂工作台.html」导出的完整备份 JSON 或本页导出的云端备份。</p></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <label class="field">选择备份 .json 文件
+              <input class="input" id="backupFileInput" type="file" accept=".json,application/json">
+            </label>
+            <div id="backupPreview" style="font-size:12.5px;color:var(--text-sub);">尚未选择有效备份 JSON。</div>
+            <div id="overwriteBox" class="overwrite-box">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="overwriteCheck">
+                <span>覆盖导入（清空当前云端听力工作台后重新导入）</span>
+              </label>
+              <div id="overwriteWarn" class="hidden" style="font-size:12.5px;color:var(--danger);">
+                ⚠️ 高危提示：勾选后将先彻底清空当前云端所有的听力名单、Task、记录与反馈，再写入该 JSON 备份。不影响口语题库或词库表。
+              </div>
+            </div>
+            <div id="backupProgress" class="hidden" style="font-size:13px;font-weight:600;color:var(--accent);"></div>
+            <button class="btn btn-primary" id="btnRunBackupImport" type="button" disabled>开始增量导入备份</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    $('expPackAll').addEventListener('click', () => downloadFile('AI反馈资料包_全部学生.md', buildAiPack(studentGroups())));
+    $('expFbAll').addEventListener('click', () => downloadFile('学生课堂反馈_按姓名.md', buildFeedbackDoc(studentGroups(), true)));
+    $('expXlsx').addEventListener('click', exportSummaryXlsx);
+    $('expInterJson').addEventListener('click', () => {
+      const data = {
+        format: 'ielts-listening-self-report-intermediate',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        tasks: state.tasks,
+        records: state.records.map(normalizedRecord)
+      };
+      downloadFile('Listening_Student_Self_Report_Intermediate.json', JSON.stringify(data, null, 2), 'application/json');
+    });
+    $('expInterCsv').addEventListener('click', () => {
+      const vals = state.records.map(normalizedRecord);
+      const keys = ['recordId','sourceFingerprint','className','studentName','studentCode','identityStatus','sessionNumber','taskCode','taskLabel','hasWrongAnswers','wrongQuestionNumbers','focusQuestionNumber','causeGroup','causeCode','studentExplanation','relistenOutcome','submittedAt','source','reviewFlags','reviewed','excludedFromSummary'];
+      downloadFile('Listening_Student_Self_Report_Intermediate.csv', csvOutput([keys, ...vals.map((r) => keys.map((k) => (typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k])))]), 'text/csv;charset=utf-8');
+    });
+    $('expBackupJson').addEventListener('click', () => {
+      const backup = {
+        format: 'ielts-listening-workbench-backup',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        state: {
+          version: 1,
+          revision: 1,
+          records: state.records.map(({ dbId, ...rest }) => rest),
+          roster: state.roster.map(({ dbId, ...rest }) => rest),
+          tasks: state.tasks.map(({ dbId, ...rest }) => rest),
+          feedback: state.feedback
+        }
+      };
+      downloadFile(`听力工作台_云端备份_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backup, null, 2), 'application/json');
+      showToast('已导出云端完整备份 JSON');
+    });
+
+    $('overwriteCheck').addEventListener('change', () => {
+      const armed = $('overwriteCheck').checked;
+      $('overwriteBox').classList.toggle('armed', armed);
+      $('overwriteWarn').classList.toggle('hidden', !armed);
+      const btn = $('btnRunBackupImport');
+      btn.classList.toggle('btn-danger', armed);
+      btn.classList.toggle('btn-primary', !armed);
+      btn.textContent = armed ? '确认清空并覆盖导入备份' : '开始增量导入备份';
+    });
+
+    $('backupFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const obj = JSON.parse(await file.text());
+        const st = obj && obj.state ? obj.state : obj;
+        if (!st || !Array.isArray(st.records) || !Array.isArray(st.roster)) {
+          throw new Error('JSON 缺少 records / roster 数组，请确认是工作台备份文件。');
+        }
+        state.parsedBackup = st;
+        const fbCount = Object.keys(st.feedback || {}).length;
+        $('backupPreview').innerHTML = `已解析：<strong>${st.records.length}</strong> 条记录 · <strong>${st.roster.length}</strong> 名单 · <strong>${(st.tasks || []).length}</strong> 个 Task · <strong>${fbCount}</strong> 条反馈`;
+        $('btnRunBackupImport').disabled = false;
+      } catch (err) {
+        state.parsedBackup = null;
+        $('backupPreview').innerHTML = `<span style="color:var(--danger);">解析失败：${esc(err.message)}</span>`;
+        $('btnRunBackupImport').disabled = true;
+      }
+    });
+
+    $('btnRunBackupImport').addEventListener('click', runBackupImport);
+  }
+
+  function renderAll() {
+    renderMetrics();
+    renderQrPanel();
+    renderImportPreview();
+    renderReview();
+    renderStudents();
+    renderTaxonomy();
+    renderExport();
+  }
+
+  // Export Builders
+  function buildAiPack(groups) {
+    const blocks = groups.map((g) => {
+      const ins = groupInsight(g);
+      const lines = [
+        `## ${g.className || '班级待核对'} · ${g.name}`,
+        `- 学生编号：${g.code || '未关联'}`,
+        `- 记录数：${g.records.length}`,
+        `- 跨 Task 重复错因：${ins.common.join('、') || '目前未观察到'}`,
+        `- 各 Task 错因记录：${ins.changes || '暂不足以比较'}`,
+        ''
+      ];
+      for (const r of g.records) {
+        const f = fieldsOf(r), c = causeInfo(f);
+        lines.push(
+          `### ${f.taskCode || 'Task 待核对'} ${taskLabel(f.taskCode)}`,
+          `- 是否有错题：${f.hasWrongAnswers || '未填写'}`,
+          `- 错题：${f.wrongQuestionNumbers || '未填写'}；重点：${f.focusQuestionNumber || '未填写'}`,
+          `- 错因大类：${c.group || f.causeGroup || '未填写'}；细分：${c.descriptions.join('；') || '未填写'}`,
+          `- 学生自述：${f.studentExplanation || '未填写'}`,
+          `- 重听：${f.relistenOutcome || '未填写'}`,
+          `- 提交时间：${f.submittedAt || '未填写'}`,
+          ''
+        );
+      }
+      return lines.join('\n');
+    });
+    return [
+      '# IELTS Listening · 学生反馈资料包',
+      '',
+      '请依据以下学生自述与任务记录生成中文反馈。保留不确定性，不把自评当成教师诊断；不要假设未填写内容或进步。',
+      '',
+      ...blocks
+    ].join('\n');
+  }
+
+  function buildFeedbackDoc(groups, includeOrphans) {
+    const keys = new Set(groups.map((g) => g.key));
+    const orphans = includeOrphans ? Object.entries(state.feedback).filter(([k, v]) => !keys.has(k) && str(v)) : [];
+    return [
+      '# IELTS Listening · 学生反馈',
+      '',
+      ...groups.flatMap((g) => [`## ${g.className || '班级待核对'} · ${g.name}`, `学生编号：${g.code || '未关联'}`, '', state.feedback[g.key] || '（尚未填写反馈）', '']),
+      ...orphans.flatMap(([k, v]) => ['## 待重新关联的反馈', `原分组：${k}`, '', v, ''])
+    ].join('\n');
+  }
+
+  function exportSummaryXlsx() {
+    const groups = studentGroups();
+    const summary = [['班级','姓名','学生编号','Task 数','共性错因','各 Task 错因','个人反馈'],
+      ...groups.map((g) => {
+        const x = groupInsight(g);
+        return [g.className, g.name, g.code, new Set(g.records.map((r) => keyText(fieldsOf(r).taskCode))).size, x.common.join('；'), x.changes, state.feedback[g.key] || '尚未填写'];
+      })
+    ];
+    const details = [['班级','姓名','Task 编码','Task 名称','错题','重点题','错因大类','错因编码','学生自述','重听结果','核对提示','来源'],
+      ...state.records.filter((r) => !r.excluded).map((r) => {
+        const x = normalizedRecord(r);
+        return [x.className, x.studentName, x.taskCode, x.taskLabel, x.wrongQuestionNumbers, x.focusQuestionNumber, x.causeGroup, x.causeCode, x.studentExplanation, x.relistenOutcome, x.reviewFlags.join('；'), x.source];
+      })
+    ];
+    const missing = [['班级','Task 编码','姓名','学生编号','状态'],
+      ...missingRows().map((m) => [m.className, m.taskCode, m.studentName, m.studentCode, m.status])
+    ];
+
+    if (typeof window.XLSX === 'undefined') {
+      downloadFile('学生反馈汇总_降级CSV.csv', csvOutput(summary), 'text/csv;charset=utf-8');
+      showToast('SheetJS 未加载，已自动降级导出 CSV 汇总');
+      return;
+    }
+    const wb = window.XLSX.utils.book_new();
+    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(summary), '学生反馈');
+    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(details), '错因明细');
+    window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(missing), '缺交核对');
+    window.XLSX.writeFile(wb, `学生反馈与错因汇总_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    showToast('已导出三工作表汇总 Excel');
+  }
+
+  // Cloud Write Actions
+  $('btnGenCode').addEventListener('click', () => {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    $('cfgPasscode').value = code;
+  });
+
+  $('qrConfigForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const passcode = str($('cfgPasscode').value).toUpperCase();
+    if (passcode.length < 4 || passcode.length > 16) {
+      showToast('口令长度需在 4–16 位之间');
+      return;
+    }
+    const btn = $('btnSaveQrCfg');
+    btn.disabled = true;
+    try {
+      const payload = {
+        user_id: state.user.id,
+        passcode,
+        default_class_name: str($('cfgClass').value),
+        default_task_code: str($('cfgTask').value),
+        is_open: $('cfgOpen').checked
+      };
+      const { data, error } = await sb.from('listening_checkin_config')
+        .upsert(payload, { onConflict: 'user_id' })
+        .select('*').single();
+      if (error) throw error;
+      state.config = data;
+      renderQrPanel();
+      showToast(data.is_open ? '扫码收集通道已保存并开启' : '通道配置已保存（当前关闭）');
+    } catch (err) {
+      alert('保存失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('btnProjectQr').addEventListener('click', () => $('qrProjectorModal').classList.remove('hidden'));
+  $('btnCloseProjector').addEventListener('click', () => $('qrProjectorModal').classList.add('hidden'));
+  $('qrProjectorModal').addEventListener('click', (e) => {
+    if (e.target === $('qrProjectorModal')) $('qrProjectorModal').classList.add('hidden');
+  });
+  $('btnCopyQrUrl').addEventListener('click', async () => {
+    const url = $('qrUrlText').textContent;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('已复制学生扫码链接');
+    } catch {
+      prompt('请手动复制以下学生提交链接：', url);
+    }
+  });
+
+  // File Inputs
+  $('recordFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const sheets = await readWorkbook(file);
+      state.pendingFile = { file, name: file.name, sheets };
+      state.selectedSheet = 0;
+      renderImportPreview();
+    } catch (err) {
+      alert(err.message || err);
+      e.target.value = '';
+    }
+  });
+
+  async function runImportRecordFile() {
+    if (!state.pendingFile) return;
+    const sheet = state.pendingFile.sheets[state.selectedSheet];
+    const header = detectHeaderRow(sheet);
+    const headers = sheet.rows[header.index]?.values || [];
+    const mapping = Object.fromEntries([...document.querySelectorAll('[data-map]')].map((el) => [el.dataset.map, Number(el.value)]));
+    if (mapping.studentName < 0 || mapping.className < 0) {
+      alert('请先指定「学生姓名」和「班级」列。');
+      return;
+    }
+    const btn = $('btnConfirmImportRecords');
+    btn.disabled = true;
+    try {
+      const fileHash = await sha256(await state.pendingFile.file.arrayBuffer());
+      const occ = new Map(), dbRows = [];
+      for (const row of sheet.rows.slice(header.index + 1)) {
+        if (!row.values.some((v) => str(v))) continue;
+        const width = Math.max(headers.length, row.values.length);
+        const rawHeaders = Array.from({ length: width }, (_, i) => headers[i] || '');
+        const cells = Array.from({ length: width }, (_, i) => row.values[i] ?? '');
+        const canonical = JSON.stringify([rawHeaders, cells]);
+        const count = (occ.get(canonical) || 0) + 1;
+        occ.set(canonical, count);
+        const fingerprint = await sha256(JSON.stringify([rawHeaders, cells, count]));
+        const fields = Object.fromEntries(FIELD_DEFS.map(([id]) => [id, mapping[id] >= 0 ? str(cells[mapping[id]]) : '']));
+        const rec = {
+          id: 'row-sha256:' + fingerprint,
+          fingerprint,
+          headers: rawHeaders,
+          cells,
+          fields,
+          corrections: {},
+          sources: [{ fileName: state.pendingFile.name, fileSha256: fileHash, sheet: sheet.name, row: row.number, importedAt: new Date().toISOString() }],
+          reviewed: false,
+          excluded: false,
+          rosterId: ''
+        };
+        dbRows.push(localRecordToDb(rec));
+      }
+      if (!dbRows.length) throw new Error('表头之后没有有效数据行。');
+      for (let i = 0; i < dbRows.length; i += 100) {
+        const { error } = await sb.from('listening_records').upsert(dbRows.slice(i, i + 100), {
+          onConflict: 'user_id,record_key',
+          ignoreDuplicates: true
+        });
+        if (error) throw error;
+      }
+      state.pendingFile = null;
+      $('recordFileInput').value = '';
+      showToast(`已处理 ${dbRows.length} 行记录（重复原始行自动幂等去重）`);
+      await loadAllData();
+    } catch (err) {
+      alert('导入失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('rosterFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const sheets = await readWorkbook(file);
+      const defs = [
+        ['className', '班级', ['班级', '班级名称', 'className', 'class']],
+        ['studentName', '姓名', ['学生姓名', '姓名', 'studentName', 'name']],
+        ['studentCode', '学生编号', ['学生编号', '学号', 'studentCode']]
+      ];
+      const ranked = sheets.map((s) => ({ sheet: s, header: detectHeaderRow(s, defs) })).sort((a, b) => b.header.score - a.header.score);
+      const { sheet, header } = ranked[0];
+      const headers = sheet.rows[header.index]?.values || [];
+      const mapping = autoMapping(headers, defs);
+      if (mapping.className < 0 || mapping.studentName < 0) throw new Error('名单需要「班级」和「姓名」表头。');
+      const rows = [];
+      for (const row of sheet.rows.slice(header.index + 1)) {
+        if (!row.values.some((v) => str(v))) continue;
+        const className = str(row.values[mapping.className]);
+        const studentName = str(row.values[mapping.studentName]);
+        const studentCode = mapping.studentCode < 0 ? '' : str(row.values[mapping.studentCode]);
+        if (!className || !studentName) continue;
+        rows.push({
+          user_id: state.user.id,
+          roster_key: makeRosterKey({ className, studentName, studentCode }),
+          class_name: className,
+          student_name: studentName,
+          student_code: studentCode,
+          status: 'ACTIVE'
+        });
+      }
+      if (!rows.length) throw new Error('未识别到有效学生行。');
+      for (let i = 0; i < rows.length; i += 100) {
+        const { error } = await sb.from('listening_roster').upsert(rows.slice(i, i + 100), {
+          onConflict: 'user_id,roster_key',
+          ignoreDuplicates: true
+        });
+        if (error) throw error;
+      }
+      showToast(`名单导入完成：处理 ${rows.length} 人`);
+      await loadAllData();
+    } catch (err) {
+      alert('名单导入失败：' + (err.message || err));
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  $('btnClearRoster').addEventListener('click', async () => {
+    if (!confirm('确定清空云端全部班级名单吗？（已导入的课堂记录不会删除）')) return;
+    const { error } = await sb.from('listening_roster').delete().eq('user_id', state.user.id);
+    if (error) return alert(error.message);
+    showToast('已清空班级名单');
+    await loadAllData();
+  });
+
+  $('taskFileInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      if (!obj || !Array.isArray(obj.tasks)) throw new Error('需要包含 tasks 数组的 JSON。');
+      const rows = obj.tasks.filter((x) => x && str(x.code) && str(x.className)).map((x) => ({
+        user_id: state.user.id,
+        code: str(x.code),
+        class_name: str(x.className),
+        label: str(x.label || x.code),
+        session_number: String(x.sessionNumber ?? ''),
+        task_number: String(x.taskNumber ?? '')
+      }));
+      if (!rows.length) throw new Error('没有有效 Task。');
+      const { error } = await sb.from('listening_tasks').upsert(rows, { onConflict: 'user_id,code' });
+      if (error) throw error;
+      showToast(`已导入 ${rows.length} 个 Task`);
+      await loadAllData();
+    } catch (err) {
+      alert('Task 导入失败：' + (err.message || err));
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  $('btnClearTasks').addEventListener('click', async () => {
+    if (!confirm('确定清空云端 Task 清单吗？')) return;
+    const { error } = await sb.from('listening_tasks').delete().eq('user_id', state.user.id);
+    if (error) return alert(error.message);
+    showToast('已清空 Task 清单');
+    await loadAllData();
+  });
+
+  // Manual Entry
+  $('mCauseCode').innerHTML = '<option value="">无 / 未选择</option>' +
+    TAXONOMY.map((t) => `<option value="${esc(t[0])}">${esc(t[0])} · ${esc(t[2])}</option>`).join('');
+
+  $('manualForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('mCauseCode').value;
+    const tax = TAX_MAP.get(code);
+    const grp = tax ? tax[1] : '';
+    const causeText = tax ? `${tax[0]} ${tax[2]}` : '';
+    const nowStr = new Date().toLocaleString('sv-SE', { hour12: false });
+    const recKey = 'manual:' + (crypto.randomUUID ? crypto.randomUUID() : Date.now());
+    const rec = {
+      id: recKey,
+      fingerprint: recKey,
+      headers: [],
+      cells: [],
+      fields: {
+        studentName: str($('mName').value),
+        className: str($('mClass').value),
+        taskCode: str($('mTask').value),
+        hasWrongAnswers: $('mHasWrong').value,
+        wrongQuestionNumbers: str($('mWrongQ').value),
+        focusQuestionNumber: str($('mFocusQ').value),
+        causeGroup: grp,
+        causeL: grp === 'L' ? causeText : '',
+        causeS: grp === 'S' ? causeText : '',
+        causeA: grp === 'A' ? causeText : '',
+        causeCode: code,
+        studentExplanation: str($('mExpl').value),
+        relistenOutcome: str($('mRelisten').value),
+        submittedAt: nowStr,
+        studentCode: ''
+      },
+      corrections: {},
+      sources: [{ fileName: 'teacher_manual', fileSha256: '', sheet: 'manual', row: 1, importedAt: new Date().toISOString() }],
+      reviewed: true,
+      excluded: false,
+      rosterId: ''
+    };
+    const { error } = await sb.from('listening_records').insert(localRecordToDb(rec));
+    if (error) return alert('保存失败：' + error.message);
+    $('mName').value = '';
+    $('mWrongQ').value = '';
+    $('mFocusQ').value = '';
+    $('mExpl').value = '';
+    $('mRelisten').value = '';
+    showToast('已保存单条记录到云端');
+    await loadAllData();
+  });
+
+  // Review Save & Delete
+  async function saveReviewRecord(recKey) {
+    const rec = state.records.find((r) => r.id === recKey);
+    if (!rec) return;
+    const container = document.querySelector(`[data-rec="${CSS.escape(recKey)}"]`);
+    if (!container) return;
+    const corrections = Object.assign({}, rec.corrections || {});
+    container.querySelectorAll('[data-edit]').forEach((el) => {
+      const k = el.dataset.edit;
+      if (k === 'reviewed') rec.reviewed = el.checked;
+      else if (k === 'excluded') rec.excluded = el.checked;
+      else if (k === 'rosterId') rec.rosterId = el.value;
+      else {
+        const val = str(el.value);
+        if (val !== str(rec.fields[k])) corrections[k] = val;
+        else delete corrections[k];
+      }
+    });
+    rec.corrections = corrections;
+    const dbRow = localRecordToDb(rec);
+    const { error } = await sb.from('listening_records').update(dbRow).eq('id', rec.dbId);
+    if (error) return alert('保存失败：' + error.message);
+    showToast('核对修改已同步云端');
+    await loadAllData();
+  }
+
+  async function deleteRecord(recKey) {
+    const rec = state.records.find((r) => r.id === recKey);
+    if (!rec) return;
+    if (!confirm('确定从云端永久删除这条记录吗？')) return;
+    const { error } = await sb.from('listening_records').delete().eq('id', rec.dbId);
+    if (error) return alert('删除失败：' + error.message);
+    showToast('已删除记录');
+    await loadAllData();
+  }
+
+  async function saveFeedbackToCloud(group) {
+    const content = $('feedbackInput').value;
+    const { error } = await sb.from('listening_feedback').upsert({
+      user_id: state.user.id,
+      group_key: group.key,
+      class_name: group.className || '',
+      student_name: group.name || '',
+      student_code: group.code || '',
+      content
+    }, { onConflict: 'user_id,group_key' });
+    if (error) return alert('保存反馈失败：' + error.message);
+    state.feedback[group.key] = content;
+    showToast('个人反馈已保存到云端');
+  }
+
+  async function runBackupImport() {
+    const st = state.parsedBackup;
+    if (!st) return;
+    const overwrite = $('overwriteCheck').checked;
+    if (overwrite && !confirm(`再次确认：勾选了【覆盖导入】，将清空云端所有现有听力名单、Task、记录和反馈，再导入 ${st.records.length} 条记录。确定继续吗？`)) {
+      return;
+    }
+    const btn = $('btnRunBackupImport');
+    const prog = $('backupProgress');
+    btn.disabled = true;
+    prog.classList.remove('hidden');
+    try {
+      const uid = state.user.id;
+      if (overwrite) {
+        prog.textContent = '正在清空当前云端听力工作台数据…';
+        for (const tbl of ['listening_feedback', 'listening_records', 'listening_tasks', 'listening_roster']) {
+          const { error } = await sb.from(tbl).delete().eq('user_id', uid);
+          if (error) throw error;
+        }
+      }
+      if (st.roster && st.roster.length) {
+        prog.textContent = `正在导入名单 (${st.roster.length})…`;
+        const rows = st.roster.map((r) => ({
+          user_id: uid,
+          roster_key: r.id || makeRosterKey(r),
+          class_name: str(r.className),
+          student_name: str(r.studentName),
+          student_code: str(r.studentCode),
+          status: 'ACTIVE'
+        }));
+        for (let i = 0; i < rows.length; i += 100) {
+          const { error } = await sb.from('listening_roster').upsert(rows.slice(i, i + 100), { onConflict: 'user_id,roster_key' });
+          if (error) throw error;
+        }
+      }
+      if (st.tasks && st.tasks.length) {
+        prog.textContent = `正在导入 Task (${st.tasks.length})…`;
+        const rows = st.tasks.map((t) => ({
+          user_id: uid,
+          code: str(t.code),
+          class_name: str(t.className),
+          label: str(t.label || t.code),
+          session_number: String(t.sessionNumber ?? ''),
+          task_number: String(t.taskNumber ?? '')
+        }));
+        for (let i = 0; i < rows.length; i += 100) {
+          const { error } = await sb.from('listening_tasks').upsert(rows.slice(i, i + 100), { onConflict: 'user_id,code' });
+          if (error) throw error;
+        }
+      }
+      if (st.records && st.records.length) {
+        const dbRows = st.records.map(localRecordToDb);
+        for (let i = 0; i < dbRows.length; i += 100) {
+          prog.textContent = `正在导入错因记录 ${Math.min(i + 100, dbRows.length)} / ${dbRows.length}…`;
+          const { error } = await sb.from('listening_records').upsert(dbRows.slice(i, i + 100), { onConflict: 'user_id,record_key' });
+          if (error) throw error;
+        }
+      }
+      const fbEntries = Object.entries(st.feedback || {}).filter(([, v]) => typeof v === 'string' && v.trim());
+      if (fbEntries.length) {
+        prog.textContent = `正在导入个人反馈 (${fbEntries.length})…`;
+        const rows = fbEntries.map(([gk, content]) => ({
+          user_id: uid,
+          group_key: gk,
+          class_name: '',
+          student_name: '',
+          student_code: '',
+          content
+        }));
+        for (let i = 0; i < rows.length; i += 100) {
+          const { error } = await sb.from('listening_feedback').upsert(rows.slice(i, i + 100), { onConflict: 'user_id,group_key' });
+          if (error) throw error;
+        }
+      }
+      prog.textContent = '导入完成！';
+      showToast('备份 JSON 导入成功');
+      await loadAllData();
+    } catch (err) {
+      prog.textContent = '导入失败：' + (err.message || err);
+      alert('导入失败：' + (err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Navigation Tabs
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.activeTab = btn.dataset.tab;
+      document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + state.activeTab));
+    });
+  });
+
+  $('taxGroupFilter').addEventListener('change', renderTaxonomy);
+  $('taxSearch').addEventListener('input', renderTaxonomy);
+  $('btnRefresh').addEventListener('click', async () => {
+    await loadAllData();
+    showToast('已同步最新云端记录');
+  });
+
+  // Auth Handling
+  function setSignedInUI(user) {
+    state.user = user;
+    const on = Boolean(user);
+    $('authView').classList.toggle('hidden', on);
+    $('appView').classList.toggle('hidden', !on);
+    $('btnRefresh').classList.toggle('hidden', !on);
+    $('btnSignOut').classList.toggle('hidden', !on);
+    if (on && typeof window.XLSX === 'undefined') {
+      $('cdnNotice').textContent = '提示：Excel 解析库（SheetJS CDN）未加载，CSV / JSON 导入导出与课堂扫码收集均不受影响。';
+      $('cdnNotice').classList.remove('hidden');
+    }
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errBox = $('authError');
+    const btn = $('btnLoginSubmit');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = '正在验证登录…';
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: str($('loginEmail').value),
+        password: $('loginPassword').value
+      });
+      if (error) throw error;
+      $('loginPassword').value = '';
+      setSignedInUI(data.user);
+      await loadAllData();
+    } catch (err) {
+      errBox.textContent = '登录失败：' + (err.message || err);
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '登录进入工作台';
+    }
+  });
+
+  $('btnSignOut').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    state.records = []; state.roster = []; state.tasks = []; state.feedback = {}; state.config = null;
+    setSignedInUI(null);
+    showToast('已退出登录');
+  });
+
+  (async function init() {
+    renderTaxonomy();
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      setSignedInUI(data.session.user);
+      await loadAllData();
+    } else {
+      setSignedInUI(null);
+    }
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') setSignedInUI(null);
+      else if (event === 'SIGNED_IN' && session && session.user && !state.user) {
+        setSignedInUI(session.user);
+        loadAllData();
+      }
+    });
+  })();
+})();
+</script>
+</body>
+</html>
