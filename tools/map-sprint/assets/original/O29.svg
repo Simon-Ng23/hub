@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Ashcombe Arts Centre · ground floor">
+<title>Ashcombe Arts Centre · ground floor</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="30" font-weight="700" font-family="Arial,Helvetica,sans-serif">Ashcombe Arts Centre · ground floor</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   29</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M410 575H65V115H843V575H498" stroke="#25282a" stroke-width="8" fill="none" />
+<path d="M410 575H65V115H843V575H498" stroke="white" stroke-width="4.2" fill="none" />
+<g transform="translate(454 575) rotate(0)">
+<path d="M-44 -4V4M44 -4V4M-44 0V-44M44 0V-44" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M-44 -44A44 44 0 0 1 0 0A44 44 0 0 1 44 -44" stroke="#25282a" stroke-width="1" fill="none" />
+<path d="M-49 6H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 12H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 18H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 24H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 0V24M49 0V24" stroke="#25282a" stroke-width="1.4" fill="none" />
+<path d="M0 30L-7 44H7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<path d="M65 282H843M333 115V282M583 115V282" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(184.0 282) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="199.0" y="221" text-anchor="middle" font-size="23" font-weight="500" >Main theatre</text>
+<g transform="translate(443.0 282) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="458.0" y="221" text-anchor="middle" font-size="23" font-weight="500" >Rehearsal room</text>
+<g transform="translate(698.0 282) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="713.0" y="221" text-anchor="middle" font-size="23" font-weight="500" >Studio theatre</text>
+<rect x="120" y="139" width="155" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M120 143h155" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="120" y="154" width="155" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M120 158h155" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="120" y="169" width="155" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M120 173h155" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="120" y="184" width="155" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M120 188h155" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="640" y="139" width="151" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M640 143h151" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="640" y="154" width="151" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M640 158h151" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="640" y="169" width="151" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M640 173h151" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="640" y="184" width="151" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M640 188h151" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="399" y="151" width="116" height="24" fill="#fafaf8" stroke="#25282a" stroke-width="1"/>
+<rect x="405" y="144" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="405" y="177" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="427" y="144" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="427" y="177" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="449" y="144" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="449" y="177" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="471" y="144" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="471" y="177" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="493" y="144" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="493" y="177" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<path d="M65 410H305V575M843 410H604V575" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(276 410) rotate(180)">
+<path d="M-1 0H35" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-34" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -34A34 34 0 0 1 34 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(669 410) rotate(180)">
+<path d="M-1 0H35" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-34" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -34A34 34 0 0 1 34 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<path d="M643 506h146v30h-12v-18h-122v18h-12Z" stroke="#25282a" stroke-width="1.1" fill="#ecece9" />
+<text x="726" y="480" text-anchor="middle" font-size="23" font-weight="500" >Box office</text>
+<text x="183" y="485" text-anchor="middle" font-size="23" font-weight="500" >Cloakroom</text>
+<rect x="116" y="510" width="132" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M116 514h132" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="116" y="525" width="132" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M116 529h132" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="116" y="540" width="132" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M116 544h132" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="99" y="319" width="118" height="55" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M112.11111111111111 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M125.22222222222223 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M138.33333333333334 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M151.44444444444446 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M164.55555555555554 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M177.66666666666669 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M190.77777777777777 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M203.88888888888889 319v55" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M104 346.5h108l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<text x="374" y="358" text-anchor="middle" font-size="27" font-weight="500" >Foyer</text>
+<path d="M573 349L610 327H630" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M563 339l20 20m0 -20l-20 20" stroke="white" stroke-width="9" fill="none" />
+<path d="M563 339l20 20m0 -20l-20 20" stroke="#25282a" stroke-width="5" fill="none" />
+<text x="708" y="335" text-anchor="middle" font-size="24" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">You are here</text>
+<text x="454" y="653" text-anchor="middle" font-size="24" font-weight="700" >Main entrance</text>
+<g transform="translate(923 400) rotate(160)">
+<g transform="rotate(0)">
+<path d="M-6 0L0 -42L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-42L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -55) rotate(-160)">
+<text x="0" y="7" text-anchor="middle" font-size="22" font-weight="700" >N</text>
+</g></g>
+<g transform="rotate(90)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-250)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >E</text>
+</g></g>
+<g transform="rotate(180)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-340)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >S</text>
+</g></g>
+<g transform="rotate(270)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-430)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >W</text>
+</g></g>
+<circle cx="0" cy="0" r="3" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+</g></g></svg>

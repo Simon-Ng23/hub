@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Bramley Farmers’ Market">
+<title>Bramley Farmers’ Market</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Bramley Farmers’ Market</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   33</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<rect x="54" y="104" width="794" height="493" fill="#f8f9f7" stroke="#25282a" stroke-width="1.3"/>
+<rect x="54" y="104" width="794" height="493" fill="url(#grass)" stroke="#25282a" stroke-width="0"/>
+<path d="M54 356H848M296 104V597M598 104V597M296 213H598M296 482H598" stroke="#424749" stroke-width="44" fill="none" stroke-linejoin="round"/>
+<path d="M54 356H848M296 104V597M598 104V597M296 213H598M296 482H598" stroke="white" stroke-width="41" fill="none" stroke-linejoin="round"/>
+<rect x="92" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="92" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="92" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="136" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="136" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="136" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="180" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="180" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="180" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="224" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="224" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="224" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="92" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="92" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="92" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="136" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="136" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="136" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="180" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="180" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="180" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="224" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="224" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="224" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="653" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="653" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="653" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="697" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="697" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="697" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="741" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="741" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="741" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="785" y="140" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="785" y="165" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="785" y="190" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="653" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="653" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="653" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="697" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="697" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="697" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="741" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="741" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="741" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="785" y="408" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="785" y="433" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<rect x="785" y="458" width="33" height="17" fill="url(#roof)" stroke="#25282a" stroke-width="1"/>
+<text x="172" y="259" text-anchor="middle" font-size="22" font-weight="500" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Fruit stalls</text>
+<text x="734" y="259" text-anchor="middle" font-size="22" font-weight="500" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Craft stalls</text>
+<text x="168" y="532" text-anchor="middle" font-size="22" font-weight="500" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Flower stalls</text>
+<text x="730" y="532" text-anchor="middle" font-size="22" font-weight="500" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Food stalls</text>
+<rect x="353" y="267" width="195" height="65" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="348" y="262" width="195" height="65" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="352" y="266" width="187" height="57" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="445.5" y="302.5" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Clock tower</text>
+<rect x="352" y="392" width="197" height="64" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="347" y="387" width="197" height="64" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="351" y="391" width="189" height="56" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="445.5" y="427.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Market hall</text>
+<g transform="translate(296 350) rotate(-90)">
+<path d="M-73 0H59" stroke="#25282a" stroke-width="3" fill="none" />
+<path d="M71 0L52 -7V7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<g transform="translate(598 351) rotate(90)">
+<path d="M-73 0H59" stroke="#25282a" stroke-width="3" fill="none" />
+<path d="M71 0L52 -7V7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<text x="448" y="221" text-anchor="middle" font-size="21" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">High Street</text>
+<text x="449" y="490" text-anchor="middle" font-size="21" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Mill Lane</text>
+<g transform="translate(920 184) rotate(90)">
+<g transform="rotate(0)">
+<path d="M-6 0L0 -42L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-42L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -55) rotate(-90)">
+<text x="0" y="7" text-anchor="middle" font-size="22" font-weight="700" >N</text>
+</g></g>
+<g transform="rotate(90)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-180)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >E</text>
+</g></g>
+<g transform="rotate(180)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-270)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >S</text>
+</g></g>
+<g transform="rotate(270)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-360)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >W</text>
+</g></g>
+<circle cx="0" cy="0" r="3" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+</g></g></svg>

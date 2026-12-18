@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Seabourne Promenade">
+<title>Seabourne Promenade</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Seabourne Promenade</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   37</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<rect x="54" y="104" width="794" height="493" fill="#f8f9f7" stroke="#25282a" stroke-width="1.3"/>
+<rect x="54" y="104" width="794" height="493" fill="url(#grass)" stroke="#25282a" stroke-width="0"/>
+<path d="M54 104H848V259Q746 200 611 246T330 242Q170 194 54 245Z" stroke="#576063" stroke-width="1.4" fill="#edf0f1" />
+<path d="M54 104H848V259Q746 200 611 246T330 242Q170 194 54 245Z" stroke="#25282a" stroke-width="0" fill="url(#water)" />
+<text x="347" y="166" text-anchor="middle" font-size="23" font-weight="500" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Sea</text>
+<path d="M54 321H848M191 321V460H680V321M459 460V597" stroke="#424749" stroke-width="42" fill="none" stroke-linejoin="round"/>
+<path d="M54 321H848M191 321V460H680V321M459 460V597" stroke="white" stroke-width="39" fill="none" stroke-linejoin="round"/>
+<rect x="161" y="128" width="59" height="171" fill="white" stroke="#25282a" stroke-width="1.8"/>
+<rect x="161" y="250" width="59" height="47" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M170.83333333333334 250v47" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M180.66666666666666 250v47" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M190.5 250v47" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M200.33333333333334 250v47" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M210.16666666666666 250v47" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M166 273.5h49l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<rect x="655" y="252" width="72" height="48" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M665.2857142857143 252v48" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M675.5714285714286 252v48" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M685.8571428571429 252v48" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M696.1428571428571 252v48" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M706.4285714285714 252v48" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M716.7142857142857 252v48" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M660 276.0h62l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<text x="191" y="372" text-anchor="middle" font-size="20" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Pier steps</text>
+<text x="691" y="372" text-anchor="middle" font-size="20" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Beach steps</text>
+<text x="437" y="329" text-anchor="middle" font-size="22" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Promenade</text>
+<rect x="296" y="381" width="194" height="63" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="291" y="376" width="194" height="63" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="295" y="380" width="186" height="55" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="388.0" y="415.5" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Arcade</text>
+<rect x="549" y="494" width="235" height="82" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="544" y="489" width="235" height="82" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="548" y="493" width="227" height="74" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="661.5" y="538.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Beach café</text>
+<rect x="104" y="496" width="204" height="80" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="99" y="491" width="204" height="80" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="103" y="495" width="196" height="72" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="201.0" y="539.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Cycle hire</text>
+<path d="M191 460V490M676 460V491" stroke="white" stroke-width="3" fill="none" />
+<path d="M191 460V490M676 460V491" stroke="#424649" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+<g transform="translate(731 398) scale(0.85)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(760 412) scale(0.65)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(740 429) scale(0.6)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(98 390) scale(0.85)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(127 404) scale(0.65)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(107 421) scale(0.6)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(921 258) rotate(180)">
+<path d="M0 32V-25" fill="none" stroke="#202124" stroke-width="2.5"/>
+<path d="M0 -35L-10 -4L0 -11L10 -4Z" fill="#202124" stroke="#202124" stroke-width="1.5"/>
+<path d="M0 -30V-13L7 -8Z" fill="white"/>
+<g transform="translate(0 -50) rotate(-180)">
+<text x="0" y="8" text-anchor="middle" font-size="24" font-weight="700">N</text>
+</g></g></g></svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Museum Quarter Traffic Plan">
+<title>Museum Quarter Traffic Plan</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Museum Quarter Traffic Plan</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   21</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<rect x="54" y="104" width="794" height="493" fill="#f8f9f7" stroke="#25282a" stroke-width="1.3"/>
+<rect x="54" y="104" width="794" height="493" fill="url(#grass)" stroke="#25282a" stroke-width="0"/>
+<path d="M54 277H848M268 104V597M641 104V597M54 510H848" stroke="#424749" stroke-width="49" fill="none" stroke-linejoin="round"/>
+<path d="M54 277H848M268 104V597M641 104V597M54 510H848" stroke="white" stroke-width="46" fill="none" stroke-linejoin="round"/>
+<circle cx="455" cy="277" r="79" fill="white" stroke="#25282a" stroke-width="1"/>
+<circle cx="455" cy="277" r="37" fill="url(#grass)" stroke="#25282a" stroke-width="1.5"/>
+<path d="M372 277h58M482 277h58" stroke="white" stroke-width="43" fill="none" />
+<circle cx="455" cy="277" r="37" fill="url(#grass)" stroke="#25282a" stroke-width="1.5"/>
+<rect x="96" y="178" width="122" height="69" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="91" y="173" width="122" height="69" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="95" y="177" width="114" height="61" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="152.0" y="215.5" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Bank</text>
+<rect x="323" y="126" width="226" height="69" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="318" y="121" width="226" height="69" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="322" y="125" width="218" height="61" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="431.0" y="163.5" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">City museum</text>
+<rect x="697" y="149" width="131" height="90" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="692" y="144" width="131" height="90" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="696" y="148" width="123" height="82" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="757.5" y="197.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">School</text>
+<rect x="84" y="374" width="150" height="93" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="79" y="369" width="150" height="93" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="83" y="373" width="142" height="85" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="154.0" y="423.5" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Library</text>
+<rect x="353" y="403" width="211" height="68" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="348" y="398" width="211" height="68" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="352" y="402" width="203" height="60" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="453.5" y="440.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Gallery</text>
+<rect x="683" y="374" width="162" height="92" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="678" y="369" width="162" height="92" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="682" y="373" width="154" height="84" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="759.0" y="423.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Supermarket</text>
+<text x="455" y="378" text-anchor="middle" font-size="19" font-weight="500" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Roundabout</text>
+<text x="747" y="285" text-anchor="middle" font-size="20" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">School Road</text>
+<g transform="translate(268 431) rotate(90)">
+<rect x="-14" y="-26" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="-18" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="-10" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="-2" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="6" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="14" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="22" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+</g>
+<g transform="translate(585 277) rotate(0)">
+<rect x="-14" y="-26" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="-18" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="-10" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="-2" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="6" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="14" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+<rect x="-14" y="22" width="28" height="4" fill="#777" stroke="#25282a" stroke-width="0"/>
+</g>
+<g transform="translate(921 155) rotate(0)">
+<g transform="rotate(0)">
+<path d="M-6 0L0 -42L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-42L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -55) rotate(0)">
+<text x="0" y="7" text-anchor="middle" font-size="22" font-weight="700" >N</text>
+</g></g>
+<g transform="rotate(90)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-90)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >E</text>
+</g></g>
+<g transform="rotate(180)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-180)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >S</text>
+</g></g>
+<g transform="rotate(270)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-270)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >W</text>
+</g></g>
+<circle cx="0" cy="0" r="3" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+</g></g></svg>

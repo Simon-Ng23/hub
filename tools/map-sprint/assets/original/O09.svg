@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Pine Ridge Visitor Centre">
+<title>Pine Ridge Visitor Centre</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Pine Ridge Visitor Centre</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   09</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M843 313V115H65V575H843V401" stroke="#25282a" stroke-width="8" fill="none" />
+<path d="M843 313V115H65V575H843V401" stroke="white" stroke-width="4.2" fill="none" />
+<g transform="translate(843 357) rotate(-90)">
+<path d="M-44 -4V4M44 -4V4M-44 0V-44M44 0V-44" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M-44 -44A44 44 0 0 1 0 0A44 44 0 0 1 44 -44" stroke="#25282a" stroke-width="1" fill="none" />
+<path d="M-49 6H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 12H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 18H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 24H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 0V24M49 0V24" stroke="#25282a" stroke-width="1.4" fill="none" />
+<path d="M0 30L-7 44H7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<path d="M65 294H843M310 115V294M600 115V294" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(172.5 294) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="187.5" y="233" text-anchor="middle" font-size="23" font-weight="500" >Local history</text>
+<g transform="translate(440.0 294) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="455.0" y="233" text-anchor="middle" font-size="23" font-weight="500" >Information desk</text>
+<g transform="translate(706.5 294) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="721.5" y="233" text-anchor="middle" font-size="23" font-weight="500" >Shop</text>
+<path d="M65 420H311V575M843 420H593V575" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(282 420) rotate(180)">
+<path d="M-1 0H35" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-34" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -34A34 34 0 0 1 34 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(658 420) rotate(180)">
+<path d="M-1 0H35" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-34" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -34A34 34 0 0 1 34 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<rect x="106" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="150" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="194" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="238" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<path d="M378 158h154v30h-12v-18h-130v18h-12Z" stroke="#25282a" stroke-width="1.1" fill="#ecece9" />
+<rect x="639" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="683" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="727" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="771" y="159" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<text x="472" y="349" text-anchor="middle" font-size="26" font-weight="500" >Hall</text>
+<text x="919" y="435" text-anchor="middle" font-size="23" font-weight="700" >Entrance</text>
+<text x="188" y="493" text-anchor="middle" font-size="23" font-weight="500" >Reading area</text>
+<rect x="112" y="517" width="153" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M112 521h153" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="112" y="532" width="153" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M112 536h153" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="112" y="547" width="153" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M112 551h153" stroke="#25282a" stroke-width="0.75" fill="none" />
+<text x="714" y="493" text-anchor="middle" font-size="23" font-weight="500" >Café</text>
+<circle cx="626" cy="535" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="660" cy="535" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="643" cy="552" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="643" cy="518" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="643" cy="535" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<circle cx="695" cy="535" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="729" cy="535" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="712" cy="552" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="712" cy="518" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="712" cy="535" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<circle cx="764" cy="535" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="798" cy="535" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="781" cy="552" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="781" cy="518" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="781" cy="535" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<path d="M290 352H323L364 392H376" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M280 342l20 20m0 -20l-20 20" stroke="#25282a" stroke-width="5" fill="none" />
+<text x="462" y="401" text-anchor="middle" font-size="24" font-weight="700" >You are here</text>
+<g transform="translate(920 151) rotate(0)">
+<path d="M0 32V-25" fill="none" stroke="#202124" stroke-width="2.5"/>
+<path d="M0 -35L-10 -4L0 -11L10 -4Z" fill="#202124" stroke="#202124" stroke-width="1.5"/>
+<path d="M0 -30V-13L7 -8Z" fill="white"/>
+<g transform="translate(0 -50) rotate(0)">
+<text x="0" y="8" text-anchor="middle" font-size="24" font-weight="700">N</text>
+</g></g></g></svg>

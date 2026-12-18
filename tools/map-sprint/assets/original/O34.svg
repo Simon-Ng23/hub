@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Stanton Open-air Theatre">
+<title>Stanton Open-air Theatre</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Stanton Open-air Theatre</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   34</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<rect x="54" y="104" width="794" height="493" fill="#f8f9f7" stroke="#25282a" stroke-width="1.3"/>
+<rect x="54" y="104" width="794" height="493" fill="url(#grass)" stroke="#25282a" stroke-width="0"/>
+<path d="M54 539H199Q239 539 239 499V337Q239 155 458 155Q683 155 683 336V503Q683 539 740 539H848M239 336H144V297M683 336H848" stroke="#424749" stroke-width="35" fill="none" stroke-linejoin="round"/>
+<path d="M54 539H199Q239 539 239 499V337Q239 155 458 155Q683 155 683 336V503Q683 539 740 539H848M239 336H144V297M683 336H848" stroke="white" stroke-width="32" fill="none" stroke-linejoin="round"/>
+<path d="M375.08 331.48Q462 423.7 548.92 331.48" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M360.32 341.92Q462 449.79999999999995 563.68 341.92" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M345.56 352.36Q462 475.9 578.44 352.36" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M330.8 362.8Q462 502.0 593.2 362.8" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M316.04 373.24Q462 528.0999999999999 607.96 373.24" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M301.28 383.68Q462 554.2 622.72 383.68" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M286.52 394.12Q462 580.3 637.48 394.12" stroke="#25282a" stroke-width="2" fill="none" />
+<rect x="350" y="219" width="234" height="80" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="345" y="214" width="234" height="80" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="349" y="218" width="226" height="72" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="462.0" y="262.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Stage</text>
+<rect x="82" y="228" width="134" height="80" fill="#aaaeab" stroke="#25282a" stroke-width="0"/>
+<rect x="77" y="223" width="134" height="80" fill="white" stroke="#25282a" stroke-width="1.9"/>
+<rect x="81" y="227" width="126" height="72" fill="url(#roof)" stroke="#25282a" stroke-width="0.8"/>
+<text x="144.0" y="271.0" text-anchor="middle" font-size="23" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke">Kiosk</text>
+<text x="460" y="527" text-anchor="middle" font-size="22" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Upper terrace</text>
+<g transform="translate(54 539) rotate(90)">
+<path d="M-26 0H26" stroke="white" stroke-width="5" fill="none" />
+<rect x="-31" y="-4" width="6" height="8" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+<rect x="25" y="-4" width="6" height="8" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+<path d="M-28 0L-14 -23M28 0L14 -23" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M0 -19L-8 -2H8Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<g transform="translate(848 539) rotate(-90)">
+<path d="M-26 0H26" stroke="white" stroke-width="5" fill="none" />
+<rect x="-31" y="-4" width="6" height="8" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+<rect x="25" y="-4" width="6" height="8" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+<path d="M-28 0L-14 -23M28 0L14 -23" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M0 -19L-8 -2H8Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<text x="128" y="581" text-anchor="middle" font-size="21" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Gate 1</text>
+<text x="778" y="581" text-anchor="middle" font-size="21" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Gate 2</text>
+<path d="M683 336L730 223H745" stroke="#25282a" stroke-width="1.6" fill="none" />
+<circle cx="683" cy="336" r="9" fill="#25282a" stroke="white" stroke-width="2"/>
+<path d="M667 336h32M683 320v32" stroke="#25282a" stroke-width="2" fill="none" />
+<text x="749" y="204" text-anchor="middle" font-size="24" font-weight="700" stroke="white" stroke-width="7" paint-order="stroke" stroke-linejoin="round">You are here</text>
+<g transform="translate(113 395) scale(0.85)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(142 409) scale(0.65)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(122 426) scale(0.6)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(746 392) scale(0.85)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(775 406) scale(0.65)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(755 423) scale(0.6)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(322 124) scale(0.85)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(351 138) scale(0.65)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(331 155) scale(0.6)">
+<path d="M-15 -9Q-16 -18 -6 -17Q0 -24 7 -17Q17 -19 16 -9Q25 -5 19 4Q21 14 12 14Q7 24 -2 18Q-11 23 -14 13Q-24 11 -18 2Q-23 -6 -15 -9Z" stroke="#626760" stroke-width="1.2" fill="#f5f6f3" />
+<path d="M-12 -9L0 0L12 8M-8 12L0 0L5 -13M-14 3L0 0L13 -4M-6 -4L-5 -11" stroke="#858982" stroke-width="0.9" fill="none" />
+<circle cx="0" cy="0" r="2" fill="#25282a" stroke="#25282a" stroke-width="0.6"/>
+</g>
+<g transform="translate(921 350) rotate(-165)">
+<path d="M0 32V-25" fill="none" stroke="#202124" stroke-width="2.5"/>
+<path d="M0 -35L-10 -4L0 -11L10 -4Z" fill="#202124" stroke="#202124" stroke-width="1.5"/>
+<path d="M0 -30V-13L7 -8Z" fill="white"/>
+<g transform="translate(0 -50) rotate(165)">
+<text x="0" y="8" text-anchor="middle" font-size="24" font-weight="700">N</text>
+</g></g></g></svg>

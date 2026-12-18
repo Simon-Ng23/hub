@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Listening Map Sprint · 学生扫码作答</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./data/questions.js"></script>
+<style>
+  :root {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-soft: #F3F5F4;
+    --border: #E2E7E5;
+    --text-main: #111827;
+    --text-sub: #4B5563;
+    --text-muted: #6B7280;
+    --teal: #246B70;
+    --teal-hover: #1D575B;
+    --teal-soft: #E9F3F2;
+    --accent: #2563EB;
+    --ok: #059669;
+    --ok-soft: #ECFDF5;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 14px 12px 32px;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  .wrap {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .header-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 750;
+    color: var(--teal);
+  }
+  .room-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #FFFFFF;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .input:focus { outline: none; border-color: var(--teal); }
+
+  .btn {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .btn-primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--teal-hover); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .err-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Waiting */
+  .waiting-box {
+    text-align: center;
+    padding: 28px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .pulse-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.25); }
+  }
+
+  /* Active Map */
+  .prompt-banner {
+    background: var(--teal-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .prompt-main {
+    font-size: 14.5px;
+    font-weight: 750;
+    color: var(--teal);
+  }
+  .prompt-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .map-stage {
+    position: relative;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 240px;
+  }
+  .map-canvas-wrap {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    max-width: 100%;
+  }
+  .map-canvas-wrap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    background: #FFFFFF;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .map-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+  .map-overlay.locked {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .result-banner {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .result-banner.ok { background: var(--ok-soft); color: var(--ok); }
+  .result-banner.no { background: var(--danger-soft); color: var(--danger); }
+  .result-banner.neutral { background: var(--surface-soft); color: var(--text-sub); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="header-bar">
+    <div class="brand-title">Listening Map Sprint</div>
+    <span class="room-pill" id="headerBadge">未加入房间</span>
+  </header>
+
+  <!-- Step 1: Join Form -->
+  <section class="card" id="joinScreen">
+    <div>
+      <h2 style="font-size:18px;font-weight:750;">加入课堂作答</h2>
+      <p style="font-size:13px;color:var(--text-sub);margin-top:4px;">无需登录，输入昵称即可进入教室大屏房间。</p>
+    </div>
+    <div class="err-box hidden" id="joinErr"></div>
+    <label class="field">
+      房间号（4 位数字）
+      <input class="input" id="roomInput" maxlength="4" inputmode="numeric" placeholder="例如 4821">
+    </label>
+    <label class="field">
+      你的昵称
+      <input class="input" id="nameInput" maxlength="20" placeholder="输入姓名或英文名">
+    </label>
+    <button class="btn btn-primary" id="joinBtn" type="button">加入课堂</button>
+  </section>
+
+  <!-- Step 2: Waiting Screen -->
+  <section class="card hidden" id="waitingScreen">
+    <div class="waiting-box">
+      <div class="pulse-dot"></div>
+      <div style="font-size:17px;font-weight:750;">已进入房间 <span id="waitRoomNum">----</span></div>
+      <div style="font-size:13.5px;color:var(--text-sub);">学生：<strong id="waitStudentName">—</strong> · 等待老师发题…</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">老师点击「开始发题」后，地图将自动出现在屏幕上。</div>
+    </div>
+  </section>
+
+  <!-- Step 3: Active Map Screen -->
+  <section class="card hidden" id="playScreen">
+    <div class="prompt-banner">
+      <div>
+        <div class="prompt-main" id="promptTarget">请点击图上的【方向标 N】</div>
+        <div class="prompt-sub" id="promptMapTitle">加载中…</div>
+      </div>
+      <span class="room-pill" id="loadStatePill">图片加载中…</span>
+    </div>
+
+    <div class="map-stage">
+      <div class="map-canvas-wrap">
+        <img id="studentMapImg" alt="Listening Map" draggable="false">
+        <svg class="map-overlay locked" id="studentOverlay" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <button class="btn" id="absentBtn" type="button" disabled>图上未标出 / 无法确定</button>
+    <div class="result-banner hidden" id="resultBanner"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Reuse Simon-Hub public Supabase configuration (no auth gate on student page)
+  const SUPABASE_URL = 'https://kmtrswdbyiozfbgxrubb.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GCOPjR4zKqv5OOGbNn_RiQ_Sjom0bZV';
+  const NAME_STORAGE_KEY = 'map_sprint_student_name';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
+  });
+
+  const QUESTIONS = (window.MAP_SPRINT_DATA && window.MAP_SPRINT_DATA.questions) || [];
+  const $ = (id) => document.getElementById(id);
+
+  const state = {
+    roomId: '',
+    studentName: '',
+    channel: null,
+    currentRound: null, // { mapId, title, image, width, height, targetType, targetPoint, status }
+    imageReady: false,
+    startTime: 0,
+    submitted: false,
+    myClick: null // { x, y, isCorrect, reactionMs }
+  };
+
+  /* ---------- Init URL & Saved Name ---------- */
+  const params = new URLSearchParams(window.location.search);
+  const urlRoom = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+  if (urlRoom) $('roomInput').value = urlRoom;
+
+  const savedName = localStorage.getItem(NAME_STORAGE_KEY) || '';
+  if (savedName) $('nameInput').value = savedName;
+
+  function showErr(msg) {
+    const el = $('joinErr');
+    if (!msg) {
+      el.classList.add('hidden');
+      return;
+    }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function showScreen(screen) {
+    $('joinScreen').classList.toggle('hidden', screen !== 'join');
+    $('waitingScreen').classList.toggle('hidden', screen !== 'waiting');
+    $('playScreen').classList.toggle('hidden', screen !== 'play');
+  }
+
+  function buildRoundFromQuestion(q, targetType, status) {
+    if (!q) return null;
+    const tObj = targetType === 'start' ? q.start : q.north;
+    return {
+      mapId: q.id,
+      title: q.title,
+      image: q.image,
+      width: q.width || 1000,
+      height: q.height || 700,
+      targetType: targetType || 'north',
+      targetPoint: tObj ? tObj.point : null,
+      status: status || 'waiting'
+    };
+  }
+
+  /* ---------- Join Room ---------- */
+  async function joinRoom() {
+    showErr('');
+    const roomId = $('roomInput').value.replace(/\D/g, '').slice(0, 4);
+    const name = $('nameInput').value.trim();
+
+    if (roomId.length !== 4) {
+      showErr('请输入 4 位数字房间号');
+      return;
+    }
+    if (!name) {
+      showErr('请输入你的昵称');
+      return;
+    }
+
+    $('joinBtn').disabled = true;
+    $('joinBtn').textContent = '正在加入…';
+
+    try {
+      const { data: session, error } = await sb
+        .from('map_sessions')
+        .select('*')
+        .eq('id', roomId)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!session) {
+        showErr('未找到该房间号，请核对老师大屏上的 4 位房号。');
+        return;
+      }
+
+      state.roomId = roomId;
+      state.studentName = name;
+      localStorage.setItem(NAME_STORAGE_KEY, name);
+
+      $('headerBadge').textContent = `房间 ${roomId} · ${name}`;
+      $('waitRoomNum').textContent = roomId;
+      $('waitStudentName').textContent = name;
+
+      subscribeRoom(roomId);
+
+      if (session.current_map_id && (session.status === 'active' || session.status === 'revealed')) {
+        const q = QUESTIONS.find((item) => item.id === session.current_map_id);
+        if (q) {
+          handleRoundState(buildRoundFromQuestion(q, session.target_type, session.status));
+          return;
+        }
+      }
+      showScreen('waiting');
+    } catch (err) {
+      showErr('加入失败：' + (err.message || err));
+    } finally {
+      $('joinBtn').disabled = false;
+      $('joinBtn').textContent = '加入课堂';
+    }
+  }
+
+  function subscribeRoom(roomId) {
+    if (state.channel) {
+      sb.removeChannel(state.channel);
+      state.channel = null;
+    }
+    state.channel = sb.channel('map-sprint-room-' + roomId);
+    state.channel
+      .on('broadcast', { event: 'round_state' }, ({ payload }) => {
+        if (payload) handleRoundState(payload);
+      })
+      .on('broadcast', { event: 'room_reset' }, () => {
+        state.currentRound = null;
+        state.submitted = false;
+        state.myClick = null;
+        showScreen('waiting');
+      })
+      .subscribe();
+  }
+
+  /* ---------- Round & Timing ---------- */
+  function handleRoundState(payload) {
+    if (!payload || !payload.mapId) return;
+
+    if (payload.status === 'waiting') {
+      state.currentRound = payload;
+      state.submitted = false;
+      state.myClick = null;
+      showScreen('waiting');
+      return;
+    }
+
+    const isNewQuestion = !state.currentRound ||
+      state.currentRound.mapId !== payload.mapId ||
+      state.currentRound.targetType !== payload.targetType ||
+      (state.currentRound.status !== 'active' && payload.status === 'active');
+
+    state.currentRound = payload;
+    showScreen('play');
+
+    $('promptTarget').textContent = payload.targetType === 'start'
+      ? '请点击图上的【起始点】'
+      : '请点击图上的【方向标 N】';
+    $('promptMapTitle').textContent = `${payload.mapId} · ${payload.title || ''}`;
+
+    if (isNewQuestion) {
+      state.submitted = false;
+      state.myClick = null;
+      state.imageReady = false;
+      state.startTime = 0;
+      $('resultBanner').classList.add('hidden');
+      $('studentOverlay').classList.add('locked');
+      $('absentBtn').disabled = true;
+      $('loadStatePill').textContent = '图片加载中…';
+
+      const img = $('studentMapImg');
+      const onReady = () => {
+        if (state.imageReady) return;
+        state.imageReady = true;
+        if (state.currentRound && state.currentRound.status === 'active' && !state.submitted) {
+          state.startTime = performance.now();
+          $('studentOverlay').classList.remove('locked');
+          $('absentBtn').disabled = false;
+          $('loadStatePill').textContent = '请点击地图作答';
+        } else {
+          $('loadStatePill').textContent = '已锁定';
+        }
+        renderStudentOverlay();
+      };
+
+      img.onload = onReady;
+      img.src = payload.image;
+      if (img.complete && img.naturalWidth > 0) {
+        onReady();
+      }
+    } else {
+      // Status transitioned (e.g. active -> revealed)
+      if (payload.status === 'revealed') {
+        $('studentOverlay').classList.add('locked');
+        $('absentBtn').disabled = true;
+        $('loadStatePill').textContent = '已公布答案';
+        if (!state.submitted) {
+          const banner = $('resultBanner');
+          banner.className = 'result-banner neutral';
+          banner.textContent = '本题已公布答案（未在作答时间内提交）';
+          banner.classList.remove('hidden');
+        }
+      }
+      renderStudentOverlay();
+    }
+  }
+
+  async function submitAnswer(clickX, clickY) {
+    if (state.submitted || !state.imageReady || !state.currentRound) return;
+    if (state.currentRound.status !== 'active') return;
+
+    state.submitted = true;
+    $('studentOverlay').classList.add('locked');
+    $('absentBtn').disabled = true;
+
+    const reactionMs = Math.max(1, Math.round(performance.now() - state.startTime));
+    const pt = state.currentRound.targetPoint;
+    const img = $('studentMapImg');
+    const ratio = (img.naturalWidth > 0 && img.naturalHeight > 0)
+      ? (img.naturalHeight / img.naturalWidth)
+      : ((state.currentRound.height || 700) / (state.currentRound.width || 1000));
+
+    let isCorrect = false;
+    if (clickX < 0 || clickY < 0) {
+      isCorrect = (pt === null || pt === undefined);
+    } else if (pt) {
+      const dist = Math.hypot(clickX - pt.x, (clickY - pt.y) * ratio);
+      isCorrect = dist <= pt.radius;
+    }
+
+    state.myClick = { x: clickX, y: clickY, isCorrect, reactionMs };
+    renderStudentOverlay();
+
+    const banner = $('resultBanner');
+    banner.className = 'result-banner ' + (isCorrect ? 'ok' : 'no');
+    banner.innerHTML = `<span>${isCorrect ? '✓ 回答正确' : '✗ 回答错误'}</span><span>用时 ${reactionMs} ms</span>`;
+    banner.classList.remove('hidden');
+    $('loadStatePill').textContent = '已提交';
+
+    const { error } = await sb.from('map_submissions').insert({
+      session_id: state.roomId,
+      student_name: state.studentName,
+      map_id: state.currentRound.mapId,
+      is_correct: isCorrect,
+      reaction_ms: reactionMs,
+      click_x: clickX,
+      click_y: clickY
+    });
+
+    if (error) {
+      banner.className = 'result-banner no';
+      banner.textContent = '提交失败，请检查网络：' + error.message;
+    }
+  }
+
+  function renderStudentOverlay() {
+    const svg = $('studentOverlay');
+    const img = $('studentMapImg');
+    svg.innerHTML = '';
+    if (!state.currentRound) return;
+
+    const ratio = (img.naturalWidth > 0 && img.naturalHeight > 0)
+      ? (img.naturalHeight / img.naturalWidth)
+      : ((state.currentRound.height || 700) / (state.currentRound.width || 1000));
+
+    svg.setAttribute('viewBox', `0 0 100 ${(100 * ratio).toFixed(3)}`);
+
+    // Official tolerance circle when revealed
+    if (state.currentRound.status === 'revealed' && state.currentRound.targetPoint) {
+      const pt = state.currentRound.targetPoint;
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', String(pt.x));
+      circle.setAttribute('cy', (pt.y * ratio).toFixed(3));
+      circle.setAttribute('r', String(pt.radius));
+      circle.setAttribute('fill', 'rgba(37, 99, 235, 0.14)');
+      circle.setAttribute('stroke', '#2563EB');
+      circle.setAttribute('stroke-width', '0.8');
+      circle.setAttribute('stroke-dasharray', '2 1.2');
+      svg.appendChild(circle);
+    }
+
+    // Student's own click marker
+    if (state.myClick && state.myClick.x >= 0 && state.myClick.y >= 0) {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', String(state.myClick.x));
+      dot.setAttribute('cy', (state.myClick.y * ratio).toFixed(3));
+      dot.setAttribute('r', '1.8');
+      dot.setAttribute('fill', state.myClick.isCorrect ? '#059669' : '#DC2626');
+      dot.setAttribute('stroke', '#FFFFFF');
+      dot.setAttribute('stroke-width', '0.5');
+      svg.appendChild(dot);
+    }
+  }
+
+  /* ---------- Event Listeners ---------- */
+  $('joinBtn').addEventListener('click', joinRoom);
+  $('nameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') joinRoom();
+  });
+
+  $('studentOverlay').addEventListener('click', (e) => {
+    if (state.submitted || !state.imageReady) return;
+    if (!state.currentRound || state.currentRound.status !== 'active') return;
+    const img = $('studentMapImg');
+    const rect = img.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const x = Math.max(0, Math.min(100, Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(2))));
+    const y = Math.max(0, Math.min(100, Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(2))));
+    submitAnswer(x, y);
+  });
+
+  $('absentBtn').addEventListener('click', () => {
+    submitAnswer(-1, -1);
+  });
+})();
+</script>
+</body>
+</html>

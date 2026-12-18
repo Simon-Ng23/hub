@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Northport Ferry Terminal · arrivals">
+<title>Northport Ferry Terminal · arrivals</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="30" font-weight="700" font-family="Arial,Helvetica,sans-serif">Northport Ferry Terminal · arrivals</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   35</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M843 301V115H65V575H843V389" stroke="#25282a" stroke-width="8" fill="none" />
+<path d="M843 301V115H65V575H843V389" stroke="white" stroke-width="4.2" fill="none" />
+<g transform="translate(843 345) rotate(-90)">
+<path d="M-44 -4V4M44 -4V4M-44 0V-44M44 0V-44" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M-44 -44A44 44 0 0 1 0 0A44 44 0 0 1 44 -44" stroke="#25282a" stroke-width="1" fill="none" />
+<path d="M-49 6H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 12H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 18H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 24H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 0V24M49 0V24" stroke="#25282a" stroke-width="1.4" fill="none" />
+<path d="M0 30L-7 44H7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<path d="M65 283H319V115M843 283H592V115M65 412H319V575M843 412H592V575" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(180 283) rotate(0)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(210 412) rotate(180)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(696 283) rotate(0)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(726 412) rotate(180)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="191" y="218" text-anchor="middle" font-size="23" font-weight="500" >Baggage reclaim</text>
+<text x="718" y="218" text-anchor="middle" font-size="23" font-weight="500" >Customs</text>
+<text x="191" y="490" text-anchor="middle" font-size="23" font-weight="500" >Car hire</text>
+<text x="718" y="490" text-anchor="middle" font-size="23" font-weight="500" >Waiting area</text>
+<rect x="344" y="293" width="223" height="102" fill="none" stroke="#25282a" stroke-width="1.2"/>
+<path d="M380 303h152v30h-12v-18h-128v18h-12Z" stroke="#25282a" stroke-width="1.1" fill="#ecece9" />
+<text x="456" y="364" text-anchor="middle" font-size="22" font-weight="700" >Information desk</text>
+<rect x="385" y="151" width="142" height="56" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M400.77777777777777 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M416.55555555555554 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M432.3333333333333 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M448.1111111111111 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M463.8888888888889 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M479.6666666666667 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M495.44444444444446 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M511.22222222222223 151v56" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M390 179.0h132l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<text x="455" y="248" text-anchor="middle" font-size="21" font-weight="500" >To ferries</text>
+<g transform="translate(451 467) rotate(180)">
+<path d="M-73 0H59" stroke="#25282a" stroke-width="3" fill="none" />
+<path d="M71 0L52 -7V7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<text x="454" y="530" text-anchor="middle" font-size="22" font-weight="500" >Arrivals</text>
+<text x="918" y="430" text-anchor="middle" font-size="23" font-weight="700" >Exit</text>
+<rect x="631" y="506" width="172" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M631 510h172" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="631" y="521" width="172" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M631 525h172" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="631" y="536" width="172" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M631 540h172" stroke="#25282a" stroke-width="0.75" fill="none" />
+<path d="M117 516h135v30h-12v-18h-111v18h-12Z" stroke="#25282a" stroke-width="1.1" fill="#ecece9" />
+<rect x="102" y="145" width="48" height="24" fill="none" stroke="#25282a" stroke-width="1"/>
+<rect x="164" y="145" width="48" height="24" fill="none" stroke="#25282a" stroke-width="1"/>
+<rect x="226" y="145" width="48" height="24" fill="none" stroke="#25282a" stroke-width="1"/>
+<g transform="translate(922 163) rotate(12)">
+<g transform="rotate(0)">
+<path d="M-6 0L0 -42L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-42L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -55) rotate(-12)">
+<text x="0" y="7" text-anchor="middle" font-size="22" font-weight="700" >N</text>
+</g></g>
+<g transform="rotate(90)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-102)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >E</text>
+</g></g>
+<g transform="rotate(180)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-192)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >S</text>
+</g></g>
+<g transform="rotate(270)">
+<path d="M-6 0L0 -32L6 0Z" stroke="#25282a" stroke-width="1.4" fill="white" />
+<path d="M0 0V-32L-6 0Z" stroke="#25282a" stroke-width="0.6" fill="#25282a" />
+<g transform="translate(0 -45) rotate(-282)">
+<text x="0" y="7" text-anchor="middle" font-size="17" font-weight="700" >W</text>
+</g></g>
+<circle cx="0" cy="0" r="3" fill="#25282a" stroke="#25282a" stroke-width="1"/>
+</g></g></svg>

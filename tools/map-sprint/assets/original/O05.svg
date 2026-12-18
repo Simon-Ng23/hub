@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Orchard Shopping Centre">
+<title>Orchard Shopping Centre</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Orchard Shopping Centre</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   05</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M65 305V115H843V305M65 393V575H843V393" stroke="#25282a" stroke-width="8" fill="none" />
+<path d="M65 305V115H843V305M65 393V575H843V393" stroke="white" stroke-width="4.2" fill="none" />
+<g transform="translate(65 349) rotate(90)">
+<path d="M-44 -4V4M44 -4V4M-44 0V-44M44 0V-44" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M-44 -44A44 44 0 0 1 0 0A44 44 0 0 1 44 -44" stroke="#25282a" stroke-width="1" fill="none" />
+<path d="M-49 6H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 12H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 18H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 24H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 0V24M49 0V24" stroke="#25282a" stroke-width="1.4" fill="none" />
+<path d="M0 30L-7 44H7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<g transform="translate(843 349) rotate(-90)">
+<path d="M-44 -4V4M44 -4V4M-44 0V-44M44 0V-44" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M-44 -44A44 44 0 0 1 0 0A44 44 0 0 1 44 -44" stroke="#25282a" stroke-width="1" fill="none" />
+<path d="M-49 6H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 12H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 18H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 24H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 0V24M49 0V24" stroke="#25282a" stroke-width="1.4" fill="none" />
+<path d="M0 30L-7 44H7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<path d="M65 276H843M321 115V276M597 115V276" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(178.0 276) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="193.0" y="215" text-anchor="middle" font-size="23" font-weight="500" >Clothes</text>
+<g transform="translate(444.0 276) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="459.0" y="215" text-anchor="middle" font-size="23" font-weight="500" >Food court</text>
+<g transform="translate(705.0 276) rotate(0)">
+<path d="M-1 0H33" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-32" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -32A32 32 0 0 1 32 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="720.0" y="215" text-anchor="middle" font-size="23" font-weight="500" >Cinema</text>
+<path d="M65 420H312V575M843 420H596V575" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(283 420) rotate(180)">
+<path d="M-1 0H35" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-34" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -34A34 34 0 0 1 34 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(661 420) rotate(180)">
+<path d="M-1 0H35" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-34" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -34A34 34 0 0 1 34 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<rect x="113" y="150" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="157" y="150" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="201" y="150" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="245" y="150" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<circle cx="357" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="391" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="374" cy="177" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="374" cy="143" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="374" cy="160" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<circle cx="412" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="446" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="429" cy="177" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="429" cy="143" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="429" cy="160" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<circle cx="467" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="501" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="484" cy="177" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="484" cy="143" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="484" cy="160" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<circle cx="522" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="556" cy="160" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="539" cy="177" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="539" cy="143" r="4" fill="#eee" stroke="#25282a" stroke-width="0.8"/>
+<circle cx="539" cy="160" r="11" fill="white" stroke="#25282a" stroke-width="1"/>
+<rect x="643" y="141" width="152" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M643 145h152" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="643" y="156" width="152" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M643 160h152" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="643" y="171" width="152" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M643 175h152" stroke="#25282a" stroke-width="0.75" fill="none" />
+<path d="M390 321H517L538 341V359L517 379H390L369 359V341Z" stroke="#25282a" stroke-width="1.6" fill="none" />
+<text x="454" y="359" text-anchor="middle" font-size="24" font-weight="500" >Atrium</text>
+<text x="202" y="357" text-anchor="middle" font-size="23" font-weight="700" >Entrance A</text>
+<text x="703" y="357" text-anchor="middle" font-size="23" font-weight="700" >Entrance B</text>
+<text x="186" y="495" text-anchor="middle" font-size="23" font-weight="500" >Home store</text>
+<text x="718" y="495" text-anchor="middle" font-size="23" font-weight="500" >Bookshop</text>
+<rect x="107" y="527" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="151" y="527" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="195" y="527" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="239" y="527" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="636" y="518" width="165" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M636 522h165" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="636" y="533" width="165" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M636 537h165" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="636" y="548" width="165" height="8" fill="#efefec" stroke="#25282a" stroke-width="0.9"/>
+<path d="M636 552h165" stroke="#25282a" stroke-width="0.75" fill="none" />
+<rect x="337" y="483" width="83" height="58" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M346.22222222222223 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M355.44444444444446 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M364.6666666666667 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M373.8888888888889 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M383.1111111111111 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M392.3333333333333 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M401.55555555555554 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M410.77777777777777 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M342 512.0h73l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<rect x="491" y="483" width="83" height="58" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M500.22222222222223 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M509.44444444444446 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M518.6666666666666 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M527.8888888888889 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M537.1111111111111 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M546.3333333333334 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M555.5555555555555 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M564.7777777777778 483v58" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M496 512.0h73l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<text x="454" y="637" text-anchor="middle" font-size="21" font-weight="500" >Ground floor · all public entrances open</text>
+<g transform="translate(920 151) rotate(0)">
+<path d="M0 32V-25" fill="none" stroke="#202124" stroke-width="2.5"/>
+<path d="M0 -35L-10 -4L0 -11L10 -4Z" fill="#202124" stroke="#202124" stroke-width="1.5"/>
+<path d="M0 -30V-13L7 -8Z" fill="white"/>
+<g transform="translate(0 -50) rotate(0)">
+<text x="0" y="8" text-anchor="middle" font-size="24" font-weight="700">N</text>
+</g></g></g></svg>

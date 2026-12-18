@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" role="img" aria-label="Beacon Science Museum">
+<title>Beacon Science Museum</title>
+<defs>
+<pattern id="roof" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1 -1M0 7L7 0M6 8L8 6" stroke="#b2b4b2" stroke-width=".8"/></pattern>
+<pattern id="grass" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h.3M9 9h.3" stroke="#b9bdb8" stroke-width="1.5" stroke-linecap="round"/></pattern>
+<pattern id="water" width="38" height="14" patternUnits="userSpaceOnUse"><path d="M0 3q5 -3 10 0t10 0M19 10q5 -3 10 0t10 0" fill="none" stroke="#9da7aa" stroke-width="1"/></pattern>
+</defs>
+<rect width="1000" height="700" fill="white"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#25282a" stroke-linejoin="miter">
+<text x="500" y="49" text-anchor="middle" font-size="33" font-weight="700" font-family="Arial,Helvetica,sans-serif">Beacon Science Museum</text>
+<text x="959" y="46" text-anchor="end" font-size="15" font-weight="700" letter-spacing="1.5">FIELD MAP   /   13</text>
+<path d="M46 70H954" stroke="#25282a" stroke-width="1.6" fill="none" />
+<path d="M410 575H65V115H843V575H498" stroke="#25282a" stroke-width="8" fill="none" />
+<path d="M410 575H65V115H843V575H498" stroke="white" stroke-width="4.2" fill="none" />
+<g transform="translate(454 575) rotate(0)">
+<path d="M-44 -4V4M44 -4V4M-44 0V-44M44 0V-44" stroke="#25282a" stroke-width="2" fill="none" />
+<path d="M-44 -44A44 44 0 0 1 0 0A44 44 0 0 1 44 -44" stroke="#25282a" stroke-width="1" fill="none" />
+<path d="M-49 6H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 12H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 18H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 24H49" stroke="#25282a" stroke-width="1.1" fill="none" />
+<path d="M-49 0V24M49 0V24" stroke="#25282a" stroke-width="1.4" fill="none" />
+<path d="M0 30L-7 44H7Z" stroke="#25282a" stroke-width="1" fill="#25282a" />
+</g>
+<path d="M65 283H319V115M843 283H592V115M65 412H319V575M843 412H592V575" stroke="#25282a" stroke-width="0.8" fill="none" />
+<g transform="translate(180 283) rotate(0)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(210 412) rotate(180)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(696 283) rotate(0)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<g transform="translate(726 412) rotate(180)">
+<path d="M-1 0H30" stroke="white" stroke-width="3" fill="none" />
+<path d="M0 0V-29" stroke="#25282a" stroke-width="1.7" fill="none" />
+<path d="M0 -29A29 29 0 0 1 29 0" stroke="#25282a" stroke-width="0.9" fill="none" />
+</g>
+<text x="191" y="218" text-anchor="middle" font-size="23" font-weight="500" >Space</text>
+<text x="718" y="218" text-anchor="middle" font-size="23" font-weight="500" >Energy</text>
+<text x="191" y="490" text-anchor="middle" font-size="23" font-weight="500" >Planetarium</text>
+<text x="718" y="490" text-anchor="middle" font-size="23" font-weight="500" >Lab</text>
+<rect x="114" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="158" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="202" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="246" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="638" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="682" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="726" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="770" y="149" width="30" height="18" fill="#f0f0ed" stroke="#25282a" stroke-width="0.85"/>
+<rect x="659" y="517" width="112" height="24" fill="#fafaf8" stroke="#25282a" stroke-width="1"/>
+<rect x="665" y="510" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="665" y="543" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="687" y="510" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="687" y="543" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="709" y="510" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="709" y="543" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="731" y="510" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="731" y="543" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="753" y="510" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="753" y="543" width="10" height="5" fill="white" stroke="#25282a" stroke-width="0.8"/>
+<rect x="383" y="154" width="140" height="70" fill="none" stroke="#25282a" stroke-width="1"/>
+<path d="M398.55555555555554 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M414.1111111111111 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M429.6666666666667 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M445.22222222222223 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M460.77777777777777 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M476.3333333333333 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M491.8888888888889 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M507.44444444444446 154v70" stroke="#25282a" stroke-width="0.85" fill="none" />
+<path d="M388 189.0h130l-8 -4m8 4l-8 4" stroke="#25282a" stroke-width="1.4" fill="none" />
+<rect x="356" y="294" width="198" height="109" fill="white" stroke="#25282a" stroke-width="1.8"/>
+<path d="M380 308h150v30h-12v-18h-126v18h-12Z" stroke="#25282a" stroke-width="1.1" fill="#ecece9" />
+<text x="455" y="358" text-anchor="middle" font-size="22" font-weight="700" >Information</text>
+<text x="455" y="384" text-anchor="middle" font-size="22" font-weight="700" >Desk</text>
+<text x="454" y="650" text-anchor="middle" font-size="24" font-weight="700" >Entrance</text>
+<g transform="translate(919 314) rotate(-45)">
+<path d="M0 32V-25" fill="none" stroke="#202124" stroke-width="2.5"/>
+<path d="M0 -35L-10 -4L0 -11L10 -4Z" fill="#202124" stroke="#202124" stroke-width="1.5"/>
+<path d="M0 -30V-13L7 -8Z" fill="white"/>
+<g transform="translate(0 -50) rotate(45)">
+<text x="0" y="8" text-anchor="middle" font-size="24" font-weight="700">N</text>
+</g></g></g></svg>
